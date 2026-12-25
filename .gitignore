@@ -12,3 +12,4 @@ node-accounting-app/*
 
 # build output
 build/
+__pycache__/
