@@ -5,6 +5,7 @@
        WORKING-STORAGE SECTION.
        01  USER-CHOICE       PIC 9 VALUE 0.
        01  CONTINUE-FLAG     PIC X(3) VALUE 'YES'.
+       COPY "account.cpy".
 
        PROCEDURE DIVISION.
        MAIN-LOGIC.
@@ -21,11 +22,14 @@
 
                EVALUATE USER-CHOICE
                    WHEN 1
-                       CALL 'Operations' USING 'TOTAL '
+                       SET OP-VIEW TO TRUE
+                       CALL 'Operations' USING ACCOUNT-REQUEST
                    WHEN 2
-                       CALL 'Operations' USING 'CREDIT'
+                       SET OP-CREDIT TO TRUE
+                       CALL 'Operations' USING ACCOUNT-REQUEST
                    WHEN 3
-                       CALL 'Operations' USING 'DEBIT '
+                       SET OP-DEBIT TO TRUE
+                       CALL 'Operations' USING ACCOUNT-REQUEST
                    WHEN 4
                        MOVE 'NO' TO CONTINUE-FLAG
                    WHEN OTHER

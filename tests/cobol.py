@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCES = ["main.cob", "operations.cob", "data.cob"]
+SOURCES = ["main.cob", "operations.cob", "account.cob", "data.cob"]
 GOLDEN = ROOT / "tests" / "golden"
 HOME = os.environ.get("COBOL_HOME", r"C:\GnuCOBOL32")
 ENDLESS_LINES = 2000  # an "endless" case must still be printing after this many lines

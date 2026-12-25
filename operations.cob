@@ -1,54 +1,39 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. Operations.
+      *> Screens for each transaction: ask, call the rules, show result.
 
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  AMOUNT                     COPY "money.cpy".
-       COPY "storage.cpy".
-
        LINKAGE SECTION.
-       01 PASSED-OPERATION   PIC X(6).
+       COPY "account.cpy".
 
-       PROCEDURE DIVISION USING PASSED-OPERATION.
+       PROCEDURE DIVISION USING ACCOUNT-REQUEST.
        MAIN-LOGIC.
-           EVALUATE PASSED-OPERATION
-               WHEN 'TOTAL '
-                   PERFORM VIEW-BALANCE
-               WHEN 'CREDIT'
-                   PERFORM CREDIT-ACCOUNT
-               WHEN 'DEBIT '
-                   PERFORM DEBIT-ACCOUNT
+           EVALUATE TRUE
+               WHEN OP-VIEW
+                   PERFORM VIEW-SCREEN
+               WHEN OP-CREDIT
+                   PERFORM CREDIT-SCREEN
+               WHEN OP-DEBIT
+                   PERFORM DEBIT-SCREEN
            END-EVALUATE
            GOBACK.
 
-       VIEW-BALANCE.
-           PERFORM LOAD-BALANCE
-           DISPLAY "Current balance: " STORAGE-BALANCE.
+       VIEW-SCREEN.
+           CALL 'AccountRules' USING ACCOUNT-REQUEST
+           DISPLAY "Current balance: " ACCOUNT-BALANCE.
 
-       CREDIT-ACCOUNT.
+       CREDIT-SCREEN.
            DISPLAY "Enter credit amount: "
-           ACCEPT AMOUNT
-           PERFORM LOAD-BALANCE
-           ADD AMOUNT TO STORAGE-BALANCE
-           PERFORM SAVE-BALANCE
-           DISPLAY "Amount credited. New balance: " STORAGE-BALANCE.
+           ACCEPT ACCOUNT-AMOUNT
+           CALL 'AccountRules' USING ACCOUNT-REQUEST
+           DISPLAY "Amount credited. New balance: " ACCOUNT-BALANCE.
 
-       DEBIT-ACCOUNT.
+       DEBIT-SCREEN.
            DISPLAY "Enter debit amount: "
-           ACCEPT AMOUNT
-           PERFORM LOAD-BALANCE
-           IF STORAGE-BALANCE >= AMOUNT
-               SUBTRACT AMOUNT FROM STORAGE-BALANCE
-               PERFORM SAVE-BALANCE
-               DISPLAY "Amount debited. New balance: " STORAGE-BALANCE
+           ACCEPT ACCOUNT-AMOUNT
+           CALL 'AccountRules' USING ACCOUNT-REQUEST
+           IF RESULT-ACCEPTED
+               DISPLAY "Amount debited. New balance: " ACCOUNT-BALANCE
            ELSE
                DISPLAY "Insufficient funds for this debit."
            END-IF.
-
-       LOAD-BALANCE.
-           SET STORAGE-READ TO TRUE
-           CALL 'DataProgram' USING STORAGE-REQUEST.
-
-       SAVE-BALANCE.
-           SET STORAGE-WRITE TO TRUE
-           CALL 'DataProgram' USING STORAGE-REQUEST.
