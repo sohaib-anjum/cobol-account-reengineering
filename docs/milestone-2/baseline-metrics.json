@@ -1,0 +1,41 @@
+{
+  "main.cob": {
+    "lines": 36,
+    "code_lines": 33,
+    "routines": 1,
+    "max_complexity": 6,
+    "total_complexity": 6,
+    "max_nesting": 2,
+    "call_sites": 3,
+    "programs_called": 1,
+    "console_statements": 11,
+    "warnings": 14,
+    "unterminated_ifs": 0
+  },
+  "operations.cob": {
+    "lines": 40,
+    "code_lines": 34,
+    "routines": 1,
+    "max_complexity": 5,
+    "total_complexity": 5,
+    "max_nesting": 4,
+    "call_sites": 5,
+    "programs_called": 1,
+    "console_statements": 8,
+    "warnings": 17,
+    "unterminated_ifs": 2
+  },
+  "data.cob": {
+    "lines": 23,
+    "code_lines": 17,
+    "routines": 1,
+    "max_complexity": 3,
+    "total_complexity": 3,
+    "max_nesting": 2,
+    "call_sites": 0,
+    "programs_called": 0,
+    "console_statements": 0,
+    "warnings": 1,
+    "unterminated_ifs": 1
+  }
+}
