@@ -2,6 +2,7 @@
 import json
 import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,7 +47,15 @@ def load_cases():
 
 
 def run_case(exe, case, **extra_env):
-    """Return everything the program printed, plus how it ended."""
+    """Return everything the program printed, plus how it ended.
+
+    Each case starts with a new account in its own temporary file.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        return _run_case(exe, case, ACCOUNT_FILE=os.path.join(tmp, "account.dat"), **extra_env)
+
+
+def _run_case(exe, case, **extra_env):
     data = "".join(line + "\n" for line in case["input"])
     env = environment(**extra_env)
     if not case.get("endless"):
@@ -66,6 +75,7 @@ def run_case(exe, case, **extra_env):
             if len(lines) == ENDLESS_LINES:
                 break
         p.kill()
+        p.wait()
     if len(lines) < ENDLESS_LINES:
         return "".join(lines) + "[ended by itself]\n"
     return "".join(lines[:ENDLESS_KEPT]) + f"[still running after {ENDLESS_LINES} lines]\n"
@@ -77,6 +87,8 @@ def golden_path(case):
 
 def run_rules_test(flags=(), name="rules_test.exe", **extra_env):
     """Build and run the direct tests of the rules and storage modules."""
-    exe = build(ROOT / "build" / name, flags, sources=RULES_TEST)
-    return subprocess.run([str(exe)], env=environment(**extra_env), capture_output=True,
-                          text=True, timeout=10)
+    exe = build(ROOT / "build" / "test" / name, flags, sources=RULES_TEST)
+    with tempfile.TemporaryDirectory() as tmp:
+        extra_env["ACCOUNT_FILE"] = os.path.join(tmp, "account.dat")
+        return subprocess.run([str(exe)], env=environment(**extra_env), capture_output=True,
+                              text=True, timeout=10)

@@ -44,7 +44,8 @@
 
            MOVE "storage returns saved value" TO TEST-NAME
            SET STORAGE-WRITE TO TRUE
-           MOVE 777.77 TO STORAGE-BALANCE
+           MOVE 'CREDIT' TO STORAGE-TYPE
+           MOVE 777.77 TO STORAGE-AMOUNT STORAGE-BALANCE
            CALL 'DataProgram' USING STORAGE-REQUEST
            MOVE 0 TO STORAGE-BALANCE
            SET STORAGE-READ TO TRUE

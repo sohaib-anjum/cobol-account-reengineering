@@ -13,3 +13,7 @@ node-accounting-app/*
 # build output
 build/
 __pycache__/
+
+# saved account
+data/
+account.dat

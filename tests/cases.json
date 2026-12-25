@@ -30,5 +30,6 @@
   {"name": "input_ends_without_exit", "rules": "R11", "input": ["1"], "endless": true},
   {"name": "input_ends_at_first_amount", "rules": "R11", "input": ["2"], "endless": true},
   {"name": "input_ends_at_second_amount", "rules": "R11", "input": ["2", "50", "2"], "endless": true},
-  {"name": "input_ends_at_debit_amount", "rules": "R11", "input": ["2", "50", "3"], "endless": true}
+  {"name": "input_ends_at_debit_amount", "rules": "R11", "input": ["2", "50", "3"], "endless": true},
+  {"name": "user_session_long_numbers", "rules": "R7 R10", "input": ["3", "22222222222222222222222222222222222222222222222", "2", "65656566666666666666666666666666666666666666666666", "1.", "uhuh", "4"]}
 ]

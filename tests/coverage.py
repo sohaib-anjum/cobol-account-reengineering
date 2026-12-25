@@ -33,7 +33,7 @@ def statements(path):
 
 
 def main():
-    exe = build(ROOT / "build" / "trace.exe", ["-ftraceall"])
+    exe = build(ROOT / "build" / "test" / "trace.exe", ["-ftraceall"])
     cases = load_cases()
     with tempfile.TemporaryDirectory() as tmp:
         def trace(case):

@@ -15,18 +15,29 @@
                    PERFORM CREDIT-SCREEN
                WHEN OP-DEBIT
                    PERFORM DEBIT-SCREEN
+               WHEN OTHER
+                   SET RESULT-UNKNOWN TO TRUE
+                   PERFORM SHOW-PROBLEM
            END-EVALUATE
            GOBACK.
 
        VIEW-SCREEN.
            CALL 'AccountRules' USING ACCOUNT-REQUEST
-           DISPLAY "Current balance: " ACCOUNT-BALANCE.
+           IF RESULT-ACCEPTED
+               DISPLAY "Current balance: " ACCOUNT-BALANCE
+           ELSE
+               PERFORM SHOW-PROBLEM
+           END-IF.
 
        CREDIT-SCREEN.
            DISPLAY "Enter credit amount: "
            ACCEPT ACCOUNT-AMOUNT
            CALL 'AccountRules' USING ACCOUNT-REQUEST
-           DISPLAY "Amount credited. New balance: " ACCOUNT-BALANCE.
+           IF RESULT-ACCEPTED
+               DISPLAY "Amount credited. New balance: " ACCOUNT-BALANCE
+           ELSE
+               PERFORM SHOW-PROBLEM
+           END-IF.
 
        DEBIT-SCREEN.
            DISPLAY "Enter debit amount: "
@@ -35,5 +46,16 @@
            IF RESULT-ACCEPTED
                DISPLAY "Amount debited. New balance: " ACCOUNT-BALANCE
            ELSE
-               DISPLAY "Insufficient funds for this debit."
+               PERFORM SHOW-PROBLEM
            END-IF.
+
+       SHOW-PROBLEM.
+           EVALUATE TRUE
+               WHEN RESULT-REFUSED
+                   DISPLAY "Insufficient funds for this debit."
+               WHEN RESULT-NO-FILE
+                   DISPLAY "Account file cannot be read or saved. "
+                       "Nothing was changed."
+               WHEN OTHER
+                   DISPLAY "Operation not supported."
+           END-EVALUATE.

@@ -35,7 +35,7 @@ def main():
     debug = "--debug" in sys.argv
     flags = ["-debug"] if debug else []
     suffix = "_debug.exe" if debug else ".exe"
-    exe = build(ROOT / "build" / f"accountsystem{suffix}", flags)
+    exe = build(ROOT / "build" / "test" / f"accountsystem{suffix}", flags)
     if "--record" in sys.argv:
         record(exe, cases)
         return
