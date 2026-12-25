@@ -1,0 +1,15 @@
+sequenceDiagram
+    actor User
+    participant M as MainProgram
+    participant O as Operations
+    participant D as DataProgram
+    User->>M: 2
+    M->>O: 'CREDIT'
+    O->>User: Enter credit amount
+    User->>O: 500
+    O->>D: 'READ' (4 bytes)
+    Note over D: Receives READ + 2 NUL bytes<br/>Does not equal 'READ  '<br/>Intended: return balance. Actual: nothing
+    O->>O: FINAL-BALANCE = 1000 + 500
+    O->>D: 'WRITE' (5 bytes)
+    Note over D: Receives WRITE + 1 NUL byte<br/>Does not equal 'WRITE '<br/>Intended: save 1500. Actual: nothing
+    O->>User: New balance: 001500.00

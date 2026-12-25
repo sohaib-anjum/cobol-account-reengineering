@@ -1,0 +1,11 @@
+flowchart TD
+    U([User at console])
+    M["MainProgram (main.cob)<br/>menu and dispatch"]
+    O["Operations (operations.cob)<br/>transaction screens"]
+    A["AccountRules (account.cob)<br/>business rules, no console I/O"]
+    D["DataProgram (data.cob)<br/>the only stored balance"]
+    U <--> M
+    U <--> O
+    M -->|ACCOUNT-REQUEST| O
+    O -->|ACCOUNT-REQUEST| A
+    A -->|STORAGE-REQUEST| D

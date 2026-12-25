@@ -1,7 +1,7 @@
 # Milestone 4: Modernization and Final Evaluation
 
-**System:** Account Management System (COBOL)
-**Compared:** legacy (`legacy-baseline`), refactored (`75f51a2`, end of Milestone 3) and final
+- **System:** Account Management System (COBOL)
+- **Compared:** legacy (`legacy-baseline`), refactored (`75f51a2`, end of Milestone 3) and final
 
 ## 1. What was added and fixed
 
@@ -35,30 +35,7 @@ Zero amounts are still accepted, because the project's own `TESTPLAN.md` lists t
 
 ## 2. Final architecture
 
-```mermaid
-flowchart TD
-    U([User at console])
-    M["MainProgram<br/>menu"]
-    C["ReadConsole<br/>reads a line, detects end of input"]
-    O["Operations<br/>transaction screens"]
-    P["ParseAmount<br/>checks typed amounts"]
-    A["AccountRules<br/>business rules"]
-    D["DataProgram<br/>balance and journal"]
-    J[("account.dat<br/>journal")]
-    X["AccountExport<br/>separate program"]
-    F["JSON or CSV"]
-    U --> C
-    M --> C
-    M --> O
-    O --> C
-    O --> P
-    O --> A
-    A --> D
-    D <--> J
-    X --> D
-    X -->|reads rows| J
-    X --> F
-```
+![Final components and journal file](../diagrams/final-components.png)
 
 ### The journal
 

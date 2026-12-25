@@ -1,8 +1,8 @@
 # Milestone 1: Architecture Recovery Report
 
-**Course:** Software Reengineering, Fall 2026, KIET
-**System:** Account Management System (COBOL), from `continuous-copilot/modernize-legacy-cobol-app`
-**Baseline:** git tag `legacy-baseline`. No `.cob` file was changed in this milestone.
+- **Course:** Software Reengineering, Fall 2026, KIET
+- **System:** Account Management System (COBOL), from `continuous-copilot/modernize-legacy-cobol-app`
+- **Baseline:** git tag `legacy-baseline`. No `.cob` file was changed in this milestone.
 
 ## 1. Summary
 
@@ -39,23 +39,7 @@ Evidence is in [listings/](listings/): cross-references (`*.lst`), `compiler-war
 
 ## 3. Components and dependencies
 
-```mermaid
-flowchart TD
-    U([User at console])
-    subgraph main.cob
-        M[MainProgram<br/>menu loop and dispatch]
-    end
-    subgraph operations.cob
-        O[Operations<br/>prompts, rules, arithmetic, messages<br/>FINAL-BALANCE = 1000.00]
-    end
-    subgraph data.cob
-        D[DataProgram<br/>intended balance store<br/>STORAGE-BALANCE = 1000.00]
-    end
-    U <-->|menu choice, messages| M
-    U <-->|amount, results| O
-    M -->|"CALL: 'TOTAL ', 'CREDIT', 'DEBIT '"| O
-    O -.->|"CALL: 'READ', 'WRITE' + balance<br/>never recognised"| D
-```
+![Legacy components: the calls from Operations to DataProgram are never recognised](../diagrams/legacy-components.png)
 
 | Program | Intended role | Role recovered from the code |
 |---|---|---|
@@ -67,17 +51,7 @@ There are no files, database, copybooks or external libraries.
 
 ## 4. Call graph
 
-```mermaid
-flowchart LR
-    ML["MainProgram.MAIN-LOGIC<br/>main.cob:10"] -->|"line 24: view"| OP["Operations<br/>operations.cob:13"]
-    ML -->|"line 26: credit"| OP
-    ML -->|"line 28: debit"| OP
-    OP -->|"line 17: READ (view)"| DP["DataProgram<br/>data.cob:13"]
-    OP -->|"line 23: READ (credit)"| DP
-    OP -->|"line 25: WRITE (credit)"| DP
-    OP -->|"line 31: READ (debit)"| DP
-    OP -->|"line 34: WRITE (debit, if funds allow)"| DP
-```
+![Legacy call graph with source lines](../diagrams/legacy-call-graph.png)
 
 There are 8 static call sites: 3 from `MainProgram` and 5 from `Operations`. The graph has no cycles and no recursion.
 
@@ -99,23 +73,7 @@ There are 8 static call sites: 3 from `MainProgram` and 5 from `Operations`. The
 
 ### Intended and actual flow for a credit
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant M as MainProgram
-    participant O as Operations
-    participant D as DataProgram
-    User->>M: 2
-    M->>O: 'CREDIT'
-    O->>User: Enter credit amount
-    User->>O: 500
-    O->>D: 'READ' (4 bytes)
-    Note over D: Receives READ + 2 NUL bytes<br/>Does not equal 'READ  '<br/>Intended: return balance. Actual: nothing
-    O->>O: FINAL-BALANCE = 1000 + 500
-    O->>D: 'WRITE' (5 bytes)
-    Note over D: Receives WRITE + 1 NUL byte<br/>Does not equal 'WRITE '<br/>Intended: save 1500. Actual: nothing
-    O->>User: New balance: 001500.00
-```
+![Intended and actual flow of a credit](../diagrams/legacy-credit-flow.png)
 
 ### Why the data layer has no effect
 

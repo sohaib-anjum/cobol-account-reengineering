@@ -1,0 +1,22 @@
+flowchart TD
+    U([User at console])
+    M["MainProgram<br/>menu"]
+    C["ReadConsole<br/>reads a line, detects end of input"]
+    O["Operations<br/>transaction screens"]
+    P["ParseAmount<br/>checks typed amounts"]
+    A["AccountRules<br/>business rules"]
+    D["DataProgram<br/>balance and journal"]
+    J[("account.dat<br/>journal")]
+    X["AccountExport<br/>separate program"]
+    F["JSON or CSV"]
+    U --> C
+    M --> C
+    M --> O
+    O --> C
+    O --> P
+    O --> A
+    A --> D
+    D <--> J
+    X --> D
+    X -->|reads rows| J
+    X --> F

@@ -1,0 +1,15 @@
+flowchart TD
+    U([User at console])
+    subgraph main.cob
+        M[MainProgram<br/>menu loop and dispatch]
+    end
+    subgraph operations.cob
+        O[Operations<br/>prompts, rules, arithmetic, messages<br/>FINAL-BALANCE = 1000.00]
+    end
+    subgraph data.cob
+        D[DataProgram<br/>intended balance store<br/>STORAGE-BALANCE = 1000.00]
+    end
+    U <-->|menu choice, messages| M
+    U <-->|amount, results| O
+    M -->|"CALL: 'TOTAL ', 'CREDIT', 'DEBIT '"| O
+    O -.->|"CALL: 'READ', 'WRITE' + balance<br/>never recognised"| D

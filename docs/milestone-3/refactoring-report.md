@@ -1,8 +1,8 @@
 # Milestone 3: Core Restructuring and Refactoring
 
-**System:** Account Management System (COBOL)
-**Compared with:** git tag `legacy-baseline`
-**Rule for this milestone:** change the structure, not the behaviour. All known input and overflow defects are kept until Milestone 4.
+- **System:** Account Management System (COBOL)
+- **Compared with:** git tag `legacy-baseline`
+- **Rule for this milestone:** change the structure, not the behaviour. All known input and overflow defects are kept until Milestone 4.
 
 ## 1. Results
 
@@ -19,19 +19,7 @@ The refactored coverage includes the direct tests. The menu tests alone cover 65
 
 ## 2. New architecture
 
-```mermaid
-flowchart TD
-    U([User at console])
-    M["MainProgram (main.cob)<br/>menu and dispatch"]
-    O["Operations (operations.cob)<br/>transaction screens"]
-    A["AccountRules (account.cob)<br/>business rules, no console I/O"]
-    D["DataProgram (data.cob)<br/>the only stored balance"]
-    U <--> M
-    U <--> O
-    M -->|ACCOUNT-REQUEST| O
-    O -->|ACCOUNT-REQUEST| A
-    A -->|STORAGE-REQUEST| D
-```
+![Components after refactoring](../diagrams/refactored-components.png)
 
 | Copybook | Purpose |
 |---|---|

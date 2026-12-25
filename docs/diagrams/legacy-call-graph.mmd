@@ -1,0 +1,9 @@
+flowchart LR
+    ML["MainProgram.MAIN-LOGIC<br/>main.cob:10"] -->|"line 24: view"| OP["Operations<br/>operations.cob:13"]
+    ML -->|"line 26: credit"| OP
+    ML -->|"line 28: debit"| OP
+    OP -->|"line 17: READ (view)"| DP["DataProgram<br/>data.cob:13"]
+    OP -->|"line 23: READ (credit)"| DP
+    OP -->|"line 25: WRITE (credit)"| DP
+    OP -->|"line 31: READ (debit)"| DP
+    OP -->|"line 34: WRITE (debit, if funds allow)"| DP

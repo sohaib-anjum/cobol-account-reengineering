@@ -1,8 +1,8 @@
 # Milestone 2: Code Smell Audit and Characterization Tests
 
-**System:** Account Management System (COBOL)
-**Baseline:** git tag `legacy-baseline`. No `.cob` file was changed in this milestone.
-**Tools:** GnuCOBOL 3.2.0, lizard 1.26.2, Python 3.14
+- **System:** Account Management System (COBOL)
+- **Baseline:** git tag `legacy-baseline`. No `.cob` file was changed in this milestone.
+- **Tools:** GnuCOBOL 3.2.0, lizard 1.26.2, Python 3.14
 
 ## 1. Results
 
