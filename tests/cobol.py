@@ -34,7 +34,7 @@ def cobc(args, cwd=ROOT):
 
 def build(output, flags=(), cwd=ROOT):
     Path(output).parent.mkdir(parents=True, exist_ok=True)
-    result = cobc(["-x", *flags, *SOURCES, "-o", str(output)], cwd)
+    result = cobc(["-x", "-I", "copybooks", *flags, *SOURCES, "-o", str(output)], cwd)
     if result.returncode:
         raise RuntimeError(result.stderr)
     return Path(output)
