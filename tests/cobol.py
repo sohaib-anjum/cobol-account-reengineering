@@ -7,7 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ["main.cob", "console.cob", "operations.cob", "amount.cob", "account.cob", "data.cob"]
-RULES_TEST = ["tests/rules_test.cob", "account.cob", "data.cob"]
+EXPORT = ["export.cob", "data.cob"]
+RULES_TEST = ["tests/rules_test.cob", *SOURCES[1:]]
 GOLDEN = ROOT / "tests" / "golden"
 HOME = os.environ.get("COBOL_HOME", r"C:\GnuCOBOL32")
 ENDLESS_LINES = 2000  # an "endless" case must still be printing after this many lines

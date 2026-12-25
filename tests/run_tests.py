@@ -12,6 +12,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 from cobol import GOLDEN, ROOT, build, golden_path, load_cases, run_case, run_rules_test
+from system_test import run_system_tests
 
 
 def failures(exe, cases):
@@ -51,9 +52,12 @@ def main():
           f"{sum('changed' not in c for c in cases)} legacy, "
           f"{sum('changed' in c for c in cases)} changed on purpose")
     rules = run_rules_test(flags, f"rules_test{suffix}")
-    print("\nDirect tests of AccountRules and DataProgram:\n" + rules.stdout + rules.stderr, end="")
-    print("All tests passed" if not failed and not rules.returncode else "TESTS FAILED")
-    sys.exit(bool(failed or rules.returncode))
+    print("\nDirect module tests:\n" + rules.stdout + rules.stderr, end="")
+    print("\nSystem tests:")
+    broken = run_system_tests(exe, flags, suffix)
+    ok = not (failed or rules.returncode or broken)
+    print("All tests passed" if ok else "TESTS FAILED")
+    sys.exit(not ok)
 
 
 if __name__ == "__main__":

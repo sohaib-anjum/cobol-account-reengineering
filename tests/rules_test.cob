@@ -1,15 +1,16 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RulesTest.
-      *> Calls AccountRules and DataProgram directly, without a console.
+      *> Calls the rules, storage and amount modules directly.
 
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  EXPECTED-BALANCE           COPY "money.cpy".
        01  EXPECTED-RESULT            PIC X(8).
-       01  TEST-NAME                  PIC X(30).
+       01  TEST-NAME                  PIC X(40).
        01  FAILURES                   PIC 9(3) VALUE 0.
        COPY "account.cpy".
        COPY "storage.cpy".
+       COPY "amount.cpy".
 
        PROCEDURE DIVISION.
        MAIN-LOGIC.
@@ -54,11 +55,111 @@
            MOVE 777.77 TO EXPECTED-BALANCE
            PERFORM CHECK-RESULT
 
+           MOVE "limit reported" TO TEST-NAME
+           SET OP-CREDIT TO TRUE
+           MOVE 999999.99 TO ACCOUNT-AMOUNT
+           CALL 'AccountRules' USING ACCOUNT-REQUEST
+           MOVE ACCOUNT-BALANCE TO EXPECTED-BALANCE
+           MOVE "LIMIT" TO EXPECTED-RESULT
+           PERFORM CHECK-RESULT
+
+           MOVE "screen rejects bad operation" TO TEST-NAME
+           MOVE "BOGUS" TO ACCOUNT-OPERATION
+           CALL 'Operations' USING ACCOUNT-REQUEST
+           MOVE "UNKNOWN" TO EXPECTED-RESULT
+           PERFORM CHECK-RESULT
+
+           MOVE "storage rejects bad operation" TO TEST-NAME
+           MOVE "BOGUS" TO STORAGE-OPERATION
+           CALL 'DataProgram' USING STORAGE-REQUEST
+           MOVE STORAGE-RESULT TO ACCOUNT-RESULT
+           MOVE "FAILED" TO EXPECTED-RESULT
+           PERFORM CHECK-RESULT
+
+           MOVE "0" TO AMOUNT-TEXT
+           MOVE 0 TO EXPECTED-BALANCE
+           MOVE "VALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
+           MOVE ".50" TO AMOUNT-TEXT
+           MOVE .50 TO EXPECTED-BALANCE
+           MOVE "VALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
+           MOVE "5." TO AMOUNT-TEXT
+           MOVE 5 TO EXPECTED-BALANCE
+           MOVE "VALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
+           MOVE "  42.10" TO AMOUNT-TEXT
+           MOVE 42.10 TO EXPECTED-BALANCE
+           MOVE "VALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
+           MOVE "00000000999999.99" TO AMOUNT-TEXT
+           MOVE 999999.99 TO EXPECTED-BALANCE
+           MOVE "VALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
+           MOVE "1000000" TO AMOUNT-TEXT
+           MOVE 0 TO EXPECTED-BALANCE
+           MOVE "INVALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
+           MOVE "999999.999" TO AMOUNT-TEXT
+           MOVE 0 TO EXPECTED-BALANCE
+           MOVE "INVALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
+           MOVE "." TO AMOUNT-TEXT
+           MOVE 0 TO EXPECTED-BALANCE
+           MOVE "INVALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
+           MOVE "1.2.3" TO AMOUNT-TEXT
+           MOVE 0 TO EXPECTED-BALANCE
+           MOVE "INVALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
+           MOVE "+5" TO AMOUNT-TEXT
+           MOVE 0 TO EXPECTED-BALANCE
+           MOVE "INVALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
+           MOVE "1 2" TO AMOUNT-TEXT
+           MOVE 0 TO EXPECTED-BALANCE
+           MOVE "INVALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
+           MOVE "1e3" TO AMOUNT-TEXT
+           MOVE 0 TO EXPECTED-BALANCE
+           MOVE "INVALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
+           MOVE "0.01000000000000000000001" TO AMOUNT-TEXT
+           MOVE 0 TO EXPECTED-BALANCE
+           MOVE "INVALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
+           MOVE "1.000000000000000001" TO AMOUNT-TEXT
+           MOVE 0 TO EXPECTED-BALANCE
+           MOVE "INVALID" TO EXPECTED-RESULT
+           PERFORM RUN-PARSER
+
            MOVE FAILURES TO RETURN-CODE
            STOP RUN.
 
        RUN-RULE.
            CALL 'AccountRules' USING ACCOUNT-REQUEST
+           PERFORM CHECK-RESULT.
+
+       RUN-PARSER.
+           MOVE SPACES TO TEST-NAME
+           STRING "amount [" FUNCTION TRIM(AMOUNT-TEXT) "]"
+               DELIMITED BY SIZE INTO TEST-NAME
+           CALL 'ParseAmount' USING AMOUNT-REQUEST
+           MOVE AMOUNT-VALUE TO ACCOUNT-BALANCE
+           MOVE AMOUNT-STATUS TO ACCOUNT-RESULT
            PERFORM CHECK-RESULT.
 
        CHECK-RESULT.
