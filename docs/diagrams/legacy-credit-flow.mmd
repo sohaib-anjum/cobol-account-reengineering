@@ -8,8 +8,8 @@ sequenceDiagram
     O->>User: Enter credit amount
     User->>O: 500
     O->>D: 'READ' (4 bytes)
-    Note over D: Receives READ + 2 NUL bytes<br/>Does not equal 'READ  '<br/>Intended: return balance. Actual: nothing
+    Note over D: Receives READ + 2 NUL bytes<br/>Does not equal 'READ  '<br/>Intended: return balance<br/>Actual: nothing
     O->>O: FINAL-BALANCE = 1000 + 500
     O->>D: 'WRITE' (5 bytes)
-    Note over D: Receives WRITE + 1 NUL byte<br/>Does not equal 'WRITE '<br/>Intended: save 1500. Actual: nothing
+    Note over D: Receives WRITE + 1 NUL byte<br/>Does not equal 'WRITE '<br/>Intended: save 1500<br/>Actual: nothing
     O->>User: New balance: 001500.00
