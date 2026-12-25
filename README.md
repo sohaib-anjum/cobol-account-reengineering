@@ -46,7 +46,8 @@ and take a trust but verify approach.**
 This COBOL program simulates an account management system. This program will involve multiple COBOL source files and perform various operations like crediting, debiting, viewing the balance, and even exiting the program. Here’s how you its structured:
 
 - Main Program (main.cob): The main program will handle the user interface and call subprograms for different operations.
-- Operations Program (operations.cob): This program will handle the actual operations like credit, debit, and view balance.
+- Operations Program (operations.cob): This program shows the screens for credit, debit, and view balance.
+- Account Rules Program (account.cob): This program contains the business rules for those operations.
 - Data Storage Program (data.cob): This program will manage the storage of the account balance.
 
 ## Steps to Compile and Run the Program
@@ -70,7 +71,7 @@ reference: [gnucobol](https://formulae.brew.sh/formula/gnucobol)
 - Compile, link and create executable: Link the object files together to create the final executable:
 
 ```bash
-cobc -x main.cob operations.cob data.cob -o accountsystem
+cobc -x -I copybooks main.cob operations.cob account.cob data.cob -o accountsystem
 ```
 
 - Run the Program: Run the executable to start the account management system:
@@ -125,12 +126,15 @@ Exiting the program. Goodbye!
 ## Explanation
 
 - main.cob: This is the main interface where users select operations.
-- operations.cob: It handles specific operations such as viewing, crediting, and debiting the account balance.
+- operations.cob: It shows the screens for viewing, crediting, and debiting, and calls the business rules.
+- account.cob: It contains the business rules and has no console input or output.
 - data.cob: This program acts as a simple data storage, handling reading and writing of the balance.
 
 This multi-file structure introduces modularity, making it easier to manage and extend the program. Each file has a clear responsibility, and the program flow is driven by user interaction.
 
 ### Data flow
+
+> This diagram describes the original code (tag `legacy-baseline`). See the [refactoring report](docs/milestone-3/refactoring-report.md) for the current design.
 
 ```text
 @workspace can you create a sequence diagram of the app showing the data flow of the app. Please create this in mermaid format so that I can render this in a markdown file.
