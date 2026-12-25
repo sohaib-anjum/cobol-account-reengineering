@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCES = ["main.cob", "operations.cob", "account.cob", "data.cob"]
+SOURCES = ["main.cob", "operations.cob", "amount.cob", "account.cob", "data.cob"]
 RULES_TEST = ["tests/rules_test.cob", "account.cob", "data.cob"]
 GOLDEN = ROOT / "tests" / "golden"
 HOME = os.environ.get("COBOL_HOME", r"C:\GnuCOBOL32")

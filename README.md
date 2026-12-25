@@ -71,7 +71,7 @@ reference: [gnucobol](https://formulae.brew.sh/formula/gnucobol)
 - Compile, link and create executable: Link the object files together to create the final executable:
 
 ```bash
-cobc -x -I copybooks main.cob operations.cob account.cob data.cob -o accountsystem
+cobc -x -I copybooks main.cob operations.cob amount.cob account.cob data.cob -o accountsystem
 ```
 
 - Run the Program: Run the executable to start the account management system:

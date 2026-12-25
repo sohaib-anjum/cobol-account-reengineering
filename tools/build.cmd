@@ -11,6 +11,6 @@ if not exist "%COBOL_HOME%\set_env.cmd" (
 call "%COBOL_HOME%\set_env.cmd" >nul
 cd /d "%~dp0.."
 if not exist build mkdir build
-cobc -x -I copybooks %* main.cob operations.cob account.cob data.cob -o build\accountsystem.exe
+cobc -x -I copybooks %* main.cob operations.cob amount.cob account.cob data.cob -o build\accountsystem.exe
 if errorlevel 1 exit /b 1
 echo Built build\accountsystem.exe
