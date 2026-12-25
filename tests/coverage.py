@@ -2,22 +2,26 @@
 
 Decisions are the outcomes of IF (true, false) and EVALUATE (one per WHEN).
 """
+import contextlib
+import io
 import re
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from cobol import ROOT, SOURCES, build, golden_path, load_cases, run_case, run_rules_test
+from cobol import EXPORT, ROOT, SOURCES, build, golden_path, build_rules_test, load_cases, run_case, run_rules_test
+from system_test import Session, build_export, run_system_tests
 
-VERBS = "MOVE|IF|DISPLAY|ACCEPT|CALL|ADD|SUBTRACT|PERFORM|EVALUATE|GOBACK|STOP|COMPUTE|EXIT|SET|CONTINUE"
+VERBS = "MOVE|IF|DISPLAY|ACCEPT|CALL|ADD|SUBTRACT|PERFORM|EVALUATE|GOBACK|STOP|COMPUTE|EXIT|SET|CONTINUE|"
+VERBS += "INSPECT|STRING|OPEN|READ|WRITE|CLOSE"
 TRACE = re.compile(r"Program-Id:\s+(\S+)\s+([A-Z][A-Z ]*?)\s+Line:\s+(\d+)")
 
 
 def statements(path):
-    """Return the program name, {line: verb} and the number of WHEN branches."""
+    """Return the program name, {line: verb} and {EVALUATE line: number of WHENs}."""
     text = path.read_text()
     name = re.search(r"PROGRAM-ID\.\s+([\w-]+)", text).group(1)
-    found, whens, active = {}, 0, False
+    found, whens, active, current = {}, {}, False, None
     for number, line in enumerate(text.splitlines(), 1):
         body = line[7:72].strip()
         if body.startswith("PROCEDURE DIVISION"):
@@ -25,10 +29,14 @@ def statements(path):
             continue
         if not active or line[6:7] == "*" or body.startswith("*>"):
             continue
-        whens += body.startswith("WHEN ")
-        match = re.match(rf"(?:ELSE\s+)?({VERBS})\b", body)
+        if body.startswith("WHEN "):
+            whens[current] += 1
+        match = re.match(rf"(?:ELSE\s+)?({VERBS})(?![\w-])", body)
         if match:
             found[number] = match.group(1)
+            if match.group(1) == "EVALUATE":
+                current = number
+                whens[current] = 0
     return name, found, whens
 
 
@@ -44,15 +52,20 @@ def main():
         with ThreadPoolExecutor(4) as pool:
             results = list(pool.map(trace, cases))
         log = Path(tmp) / "rules_test.trc"
-        rules = run_rules_test(["-ftraceall"], "rules_trace.exe",
+        rules = run_rules_test(build_rules_test(["-ftraceall"], "rules_trace.exe"),
                                COB_SET_TRACE="Y", COB_TRACE_FILE=str(log))
         rules_log = log.read_text(errors="replace")
+        Session.trace_folder = tmp
+        with contextlib.redirect_stdout(io.StringIO()):
+            broken = run_system_tests(exe, build_export(["-ftraceall"], "_trace.exe"))
+        system_logs = [p.read_text(errors="replace") for p in Path(tmp).glob("system*.trc")]
     print(f"Traced build matches golden output: {sum(s for s, _ in results)} of {len(cases)}")
-    print(f"Direct rules tests: {'passed' if rules.returncode == 0 else 'FAILED'}")
+    print(f"Direct module tests: {'passed' if rules.returncode == 0 else 'FAILED'}")
+    print(f"System tests: {'passed' if not broken else 'FAILED'}")
     print("\nMenu tests only")
     report([log for _, log in results])
-    print("\nMenu tests and direct rules tests")
-    report([log for _, log in results] + [rules_log])
+    print("\nAll tests")
+    report([log for _, log in results] + [rules_log] + system_logs)
 
 
 def report(logs):
@@ -70,7 +83,7 @@ def report(logs):
             previous[program] = line
 
     totals = [0, 0, 0, 0]
-    for source in SOURCES:
+    for source in [*SOURCES, EXPORT[0]]:
         name, stmts, whens = statements(ROOT / source)
         lines = sorted(stmts)
         missed = [n for n in lines if (name, n) not in hit]
@@ -81,8 +94,8 @@ def report(logs):
                 continue
             following = {b for p, a, b in branches if p == name and a == number}
             if stmts[number] == "EVALUATE":
-                decisions += whens
-                decided += len(following)
+                decisions += whens[number]
+                decided += min(len(following), whens[number])
                 continue
             true_line = lines[index + 1]
             taken = {"true": true_line in following, "false": bool(following - {true_line})}

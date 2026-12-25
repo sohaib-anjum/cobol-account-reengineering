@@ -1,4 +1,5 @@
 """Shared helpers: compile the COBOL system and run one test case."""
+import hashlib
 import json
 import os
 import subprocess
@@ -9,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ["main.cob", "console.cob", "operations.cob", "amount.cob", "account.cob", "data.cob"]
 EXPORT = ["export.cob", "data.cob"]
 RULES_TEST = ["tests/rules_test.cob", *SOURCES[1:]]
+CACHE = Path(os.environ.get("COBOL_CACHE", ROOT / "build" / "cache"))
 GOLDEN = ROOT / "tests" / "golden"
 HOME = os.environ.get("COBOL_HOME", r"C:\GnuCOBOL32")
 ENDLESS_LINES = 2000  # an "endless" case must still be printing after this many lines
@@ -35,9 +37,29 @@ def cobc(args, cwd=ROOT):
                           capture_output=True, text=True, timeout=60)
 
 
-def build(output, flags=(), cwd=ROOT, sources=SOURCES):
+def compile_module(source, main, flags):
+    """Compile one file, reusing the object if source, copybooks and flags are unchanged."""
+    key = hashlib.sha256(repr((source, main, list(flags))).encode())
+    for path in [ROOT / source, *sorted((ROOT / "copybooks").glob("*.cpy"))]:
+        key.update(path.read_bytes())
+    target = CACHE / f"{Path(source).stem}-{key.hexdigest()[:20]}.o"
+    if not target.exists():
+        CACHE.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
+            part = Path(tmp) / target.name
+            result = cobc([*(["-x"] if main else []), "-c", "-I", "copybooks", *flags, source,
+                           "-o", str(part)])
+            if result.returncode:
+                raise RuntimeError(result.stderr)
+            os.replace(part, target)
+    return target
+
+
+def build(output, flags=(), sources=SOURCES):
+    """Build a program. The first source is the main program."""
     Path(output).parent.mkdir(parents=True, exist_ok=True)
-    result = cobc(["-x", "-I", "copybooks", *flags, *sources, "-o", str(output)], cwd)
+    objects = [str(compile_module(s, i == 0, flags)) for i, s in enumerate(sources)]
+    result = cobc(["-x", *flags, *objects, "-o", str(output)])
     if result.returncode:
         raise RuntimeError(result.stderr)
     return Path(output)
@@ -62,9 +84,9 @@ def _run_case(exe, case, **extra_env):
     if not case.get("endless"):
         try:
             r = subprocess.run([str(exe)], input=data, env=env, capture_output=True,
-                               text=True, timeout=10)
+                               text=True, timeout=5)
         except subprocess.TimeoutExpired:
-            return "[did not finish within 10 seconds]\n"
+            return "[did not finish within 5 seconds]\n"
         return r.stdout + r.stderr + f"[exit code {r.returncode}]\n"
     with subprocess.Popen([str(exe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, text=True, env=env) as p:
@@ -88,9 +110,12 @@ def golden_path(case):
     return folder / (case["name"] + ".txt")
 
 
-def run_rules_test(flags=(), name="rules_test.exe", **extra_env):
-    """Build and run the direct tests of the rules and storage modules."""
-    exe = build(ROOT / "build" / "test" / name, flags, sources=RULES_TEST)
+def build_rules_test(flags=(), name="rules_test.exe"):
+    return build(ROOT / "build" / "test" / name, flags, sources=RULES_TEST)
+
+
+def run_rules_test(exe, **extra_env):
+    """Run the direct tests of the rules, storage and amount modules."""
     with tempfile.TemporaryDirectory() as tmp:
         extra_env["ACCOUNT_FILE"] = os.path.join(tmp, "account.dat")
         return subprocess.run([str(exe)], env=environment(**extra_env), capture_output=True,

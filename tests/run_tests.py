@@ -11,8 +11,8 @@ import difflib
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from cobol import GOLDEN, ROOT, build, golden_path, load_cases, run_case, run_rules_test
-from system_test import run_system_tests
+from cobol import GOLDEN, ROOT, build, build_rules_test, golden_path, load_cases, run_case, run_rules_test
+from system_test import build_export, run_system_tests
 
 
 def failures(exe, cases):
@@ -38,7 +38,11 @@ def main():
     debug = "--debug" in sys.argv
     flags = ["-debug"] if debug else []
     suffix = "_debug.exe" if debug else ".exe"
-    exe = build(ROOT / "build" / "test" / f"accountsystem{suffix}", flags)
+    with ThreadPoolExecutor(3) as pool:
+        bank = pool.submit(build, ROOT / "build" / "test" / f"accountsystem{suffix}", flags)
+        export = pool.submit(build_export, flags, suffix)
+        rules_exe = pool.submit(build_rules_test, flags, f"rules_test{suffix}")
+        exe, export, rules_exe = bank.result(), export.result(), rules_exe.result()
     if "--record-changed" in sys.argv:
         record_changed(exe, cases)
     failed = failures(exe, cases)
@@ -51,10 +55,10 @@ def main():
     print(f"\n{len(cases) - len(failed)} of {len(cases)} passed: "
           f"{sum('changed' not in c for c in cases)} legacy, "
           f"{sum('changed' in c for c in cases)} changed on purpose")
-    rules = run_rules_test(flags, f"rules_test{suffix}")
+    rules = run_rules_test(rules_exe)
     print("\nDirect module tests:\n" + rules.stdout + rules.stderr, end="")
     print("\nSystem tests:")
-    broken = run_system_tests(exe, flags, suffix)
+    broken = run_system_tests(exe, export)
     ok = not (failed or rules.returncode or broken)
     print("All tests passed" if ok else "TESTS FAILED")
     sys.exit(not ok)

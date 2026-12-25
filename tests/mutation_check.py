@@ -2,67 +2,82 @@
 
 The edits match the current source. The legacy version is in the git history.
 """
+import os
+import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from cobol import ROOT, SOURCES, build, load_cases
-from run_tests import failures
+from cobol import CACHE, ROOT
 
-OPS, MAIN, RULES, DATA = "operations.cob", "main.cob", "account.cob", "data.cob"
-MONEY = "copybooks/money.cpy"
+MAIN, OPS, RULES, DATA = "main.cob", "operations.cob", "account.cob", "data.cob"
+AMOUNT, CONSOLE, EXPORTER, MONEY = "amount.cob", "console.cob", "export.cob", "copybooks/money.cpy"
 CHANGES = [
-    ("opening balance 1000 -> 1001", "caught", [(DATA, "AS 1000.00", "AS 1001.00")]),
-    ("debit check >= -> >", "caught", [(RULES, ">= ACCOUNT-AMOUNT", "> ACCOUNT-AMOUNT")]),
-    ("debit check removed", "caught", [(RULES, "IF ACCOUNT-BALANCE >= ACCOUNT-AMOUNT", "IF 1 = 1")]),
-    ("credit subtracts", "caught", [(RULES, "ADD ACCOUNT-AMOUNT TO", "SUBTRACT ACCOUNT-AMOUNT FROM")]),
-    ("debit adds", "caught", [(RULES, "SUBTRACT ACCOUNT-AMOUNT FROM", "ADD ACCOUNT-AMOUNT TO")]),
-    ("overflow blocked", "caught", [(RULES, "ADD ACCOUNT-AMOUNT TO ACCOUNT-BALANCE",
-                                     "ADD ACCOUNT-AMOUNT TO ACCOUNT-BALANCE\n"
-                                     "               SIZE ERROR CONTINUE END-ADD")]),
-    ("amounts become signed", "caught", [(MONEY, "PIC 9(6)", "PIC S9(6)")]),
-    ("amounts lose decimals", "caught", [(MONEY, "PIC 9(6)V99", "PIC 9(8)")]),
-    ("refusal message changed", "caught", [(OPS, "Insufficient funds", "Not enough funds")]),
-    ("menu 2 and 3 swapped", "caught", [(MAIN, "SET OP-CREDIT", "SET OP-TEMP"),
-                                        (MAIN, "SET OP-DEBIT", "SET OP-CREDIT"),
-                                        (MAIN, "SET OP-TEMP", "SET OP-DEBIT")]),
-    ("two-digit menu choice", "caught", [(MAIN, "PIC 9 VALUE", "PIC 99 VALUE")]),
-    ("exit on invalid choice", "caught", [(MAIN, 'DISPLAY "Invalid choice, please select 1-4."',
-                                           "SET SESSION-ENDED TO TRUE")]),
-    ("storage never saves", "caught", [(DATA, "MOVE STORAGE-BALANCE TO SAVED-BALANCE", "CONTINUE")]),
-    ("storage never reads", "caught", [(DATA, "MOVE SAVED-BALANCE TO STORAGE-BALANCE", "CONTINUE")]),
-    ("refused debit still accepted", "caught", [(RULES, "SET RESULT-REFUSED TO TRUE", "CONTINUE")]),
+    ("opening balance 1000 -> 1001", DATA, "AS 1000.00", "AS 1001.00"),
+    ("debit check >= -> >", RULES, ">= ACCOUNT-AMOUNT", "> ACCOUNT-AMOUNT"),
+    ("debit check removed", RULES, "IF ACCOUNT-BALANCE >= ACCOUNT-AMOUNT", "IF 1 = 1"),
+    ("credit adds a fixed amount", RULES, "ADD ACCOUNT-AMOUNT TO", "ADD 1 TO"),
+    ("limit saved anyway", RULES, "SET RESULT-LIMIT TO TRUE", "PERFORM SAVE-BALANCE"),
+    ("storage failure ignored", RULES, "SET RESULT-NO-FILE TO TRUE", "CONTINUE"),
+    ("money loses decimals", MONEY, "PIC 9(6)V99", "PIC 9(8)"),
+    ("refusal message changed", OPS, "Insufficient funds", "Not enough funds"),
+    ("invalid amount accepted", OPS, "IF AMOUNT-VALID", "IF 1 = 1"),
+    ("menu opens wrong screen", MAIN, "SET OP-CREDIT", "SET OP-DEBIT"),
+    ("end of input ignored", CONSOLE, "SET CONSOLE-ENDED TO TRUE", "CONTINUE"),
+    ("last line dropped", CONSOLE, "AND CONSOLE-TEXT = SPACES", "AND 1 = 1"),
+    ("minus sign allowed", AMOUNT, '"0123456789."', '"0123456789.-"'),
+    ("malformed numbers allowed", AMOUNT, "TRIM(CLEAN-TEXT)) = 0", "TRIM(CLEAN-TEXT)) >= 0"),
+    ("extra decimals cut", AMOUNT, "IF AMOUNT-VALUE = EXACT-VALUE", "IF 1 = 1"),
+    ("long text allowed", AMOUNT, "AS 20.", "AS 80."),
+    ("damaged end of file accepted", DATA, "IF NOT JOURNAL-AT-END", "IF 1 = 2"),
+    ("balance chain not checked", DATA, "IF STORAGE-BALANCE NOT = JOURNAL-BALANCE", "IF 1 = 2"),
+    ("overdrawn entry accepted", DATA, "AND JOURNAL-AMOUNT <= STORAGE-BALANCE", ""),
+    ("file overwritten, not extended", DATA, "OPEN EXTEND", "OPEN OUTPUT"),
+    ("failed save not reported", DATA, """           ELSE
+               SET STORAGE-FAILED TO TRUE
+           END-IF.
+
+       BUILD-ENTRY""", """           END-IF.
+
+       BUILD-ENTRY"""),
+    ("JSON separator missing", EXPORTER, '"   ,{"', '"    {"'),
+    ("export of damaged file", EXPORTER, "IF STORAGE-OK", "IF 1 = 1"),
 ]
 
 
-def check(change):
-    name, expected, edits = change
+def check(number):
+    name, source, old, new = CHANGES[number]
     with tempfile.TemporaryDirectory() as tmp:
-        for source in SOURCES:
-            shutil.copy(ROOT / source, tmp)
-        shutil.copytree(ROOT / "copybooks", Path(tmp) / "copybooks")
-        for source, old, new in edits:
-            path = Path(tmp) / source
-            text = path.read_text()
-            if old not in text:
-                raise SystemExit(f"{name}: text to change not found in {source}")
-            path.write_text(text.replace(old, new))
-        failed = len(failures(build(Path(tmp) / "mutant.exe", cwd=tmp), load_cases()))
-    return name, expected, failed
+        copy = Path(tmp) / "src"
+        shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", "build", "docs", "data"))
+        path = copy / source
+        text = path.read_text()
+        if old not in text:
+            return name, "text to change not found"
+        path.write_text(text.replace(old, new))
+        run = subprocess.run([sys.executable, "tests/run_tests.py"], cwd=copy,
+                             env={**os.environ, "COBOL_CACHE": str(CACHE)}, capture_output=True, text=True, timeout=120)
+        if "passed:" not in run.stdout:
+            return name, "did not build"
+        return name, len(re.findall("^FAIL ", run.stdout, re.M))
 
 
 def main():
-    with ThreadPoolExecutor(3) as pool:
-        results = list(pool.map(check, CHANGES))
-    wrong = 0
-    for name, expected, failed in results:
-        ok = (failed > 0) == (expected == "caught")
-        wrong += not ok
-        print(f"{'OK ' if ok else 'BAD'}  {name:<38} expected {expected:<7} failing tests: {failed}")
-    print(f"\n{len(results) - wrong} of {len(results)} as expected")
-    sys.exit(bool(wrong))
+    """Optional arguments 'part parts' run a share of the changes, e.g. 1 2."""
+    part, parts = map(int, sys.argv[1:3]) if len(sys.argv) > 2 else (1, 1)
+    numbers = range(part - 1, len(CHANGES), parts)
+    with ThreadPoolExecutor(4) as pool:
+        results = list(pool.map(check, numbers))
+    missed = 0
+    for name, failed in results:
+        caught = isinstance(failed, int) and failed > 0
+        missed += not caught
+        print(f"{'CAUGHT' if caught else 'MISSED'}  {name:<34} failing tests: {failed}")
+    print(f"\n{len(results) - missed} of {len(results)} caught")
+    sys.exit(bool(missed))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,46 @@
+{
+  "rounds": 15,
+  "system": "Windows-10-10.0.19045-SP0",
+  "results": {
+    "start, view, exit": {
+      "legacy-baseline": {
+        "median_ms": 47.8,
+        "min_ms": 32.2,
+        "max_ms": 112.7,
+        "peak_memory_mb": 6.83
+      },
+      "75f51a2": {
+        "median_ms": 47.4,
+        "min_ms": 30.2,
+        "max_ms": 149.3,
+        "peak_memory_mb": 6.83
+      },
+      "HEAD": {
+        "median_ms": 47.8,
+        "min_ms": 27.6,
+        "max_ms": 125.9,
+        "peak_memory_mb": 6.89
+      }
+    },
+    "500 transactions": {
+      "legacy-baseline": {
+        "median_ms": 46.1,
+        "min_ms": 41.8,
+        "max_ms": 255.7,
+        "peak_memory_mb": 6.88
+      },
+      "75f51a2": {
+        "median_ms": 46.2,
+        "min_ms": 41.7,
+        "max_ms": 433.7,
+        "peak_memory_mb": 6.87
+      },
+      "HEAD": {
+        "median_ms": 4625.9,
+        "min_ms": 4507.8,
+        "max_ms": 11387.7,
+        "peak_memory_mb": 7.02
+      }
+    }
+  }
+}

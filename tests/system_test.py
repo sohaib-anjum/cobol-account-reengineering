@@ -1,11 +1,13 @@
 """Tests across several runs: saved account, damaged files, export and prompts."""
 import csv
 import io
+import itertools
 import json
 import os
 import subprocess
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from cobol import EXPORT, ROOT, build, environment
@@ -16,6 +18,8 @@ GOOD = ["2026-01-01T10:00:00 CREDIT 00010050 00110050",
 
 class Session:
     """The two programs sharing one account file."""
+    trace_folder = None  # set by coverage.py
+    runs = itertools.count()
 
     def __init__(self, folder, bank, export):
         self.file, self.bank, self.exporter = Path(folder) / "account.dat", bank, export
@@ -27,8 +31,12 @@ class Session:
         return self._run([str(self.exporter), *args], "")
 
     def _run(self, command, text):
+        env = environment(ACCOUNT_FILE=str(self.file))
+        if self.trace_folder:
+            log = Path(self.trace_folder) / f"system{next(self.runs)}.trc"
+            env.update(COB_SET_TRACE="Y", COB_TRACE_FILE=str(log))
         return subprocess.run(command, input=text, capture_output=True, text=True, timeout=10,
-                              env=environment(ACCOUNT_FILE=str(self.file)))
+                              env=env)
 
 
 def survives_restart(s):
@@ -74,6 +82,12 @@ def damaged_files_refused(s):
         assert export.returncode == 1 and export.stdout == "", name
 
 
+def unusable_path_reported(s):
+    s.file.mkdir()
+    out = s.run("1", "2", "5", "4")
+    assert out.count("Account file cannot be read or saved") == 2 and "balance:" not in out
+
+
 def unwritable_file_reported(s):
     s.file.write_text("\n".join(GOOD) + "\n")
     os.chmod(s.file, 0o444)
@@ -112,6 +126,11 @@ def export_needs_format(s):
         assert result.returncode == 2 and "Usage" in result.stderr and not result.stdout
 
 
+def last_line_without_line_break(s):
+    assert "New balance: 001005.00" in s._run([str(s.bank)], "2\n5").stdout
+    assert "Current balance: 001005.00" in s._run([str(s.bank)], "1").stdout
+
+
 def prompts_appear_before_input(s):
     with subprocess.Popen([str(s.bank)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
                           env=environment(ACCOUNT_FILE=str(s.file))) as p:
@@ -129,20 +148,24 @@ def prompts_appear_before_input(s):
 
 
 TESTS = [survives_restart, only_accepted_transactions_saved, reads_existing_file,
-         damaged_files_refused, unwritable_file_reported, export_json, export_csv,
-         export_new_account, export_needs_format, prompts_appear_before_input]
+         damaged_files_refused, unusable_path_reported, unwritable_file_reported, export_json, export_csv,
+         last_line_without_line_break, export_new_account, export_needs_format, prompts_appear_before_input]
 
 
-def run_system_tests(bank, flags=(), suffix=".exe"):
+def build_export(flags=(), suffix=".exe"):
+    return build(ROOT / "build" / "test" / f"accountexport{suffix}", flags, sources=EXPORT)
+
+
+def run_system_tests(bank, export):
     """Print one line per test and return the number of failures."""
-    export = build(ROOT / "build" / "test" / f"accountexport{suffix}", flags, sources=EXPORT)
-    failed = 0
-    for test in TESTS:
+    def attempt(test):
         with tempfile.TemporaryDirectory() as folder:
             try:
                 test(Session(folder, bank, export))
-                print(f"PASS  {test.__name__}")
-            except AssertionError as error:
-                failed += 1
-                print(f"FAIL  {test.__name__} {error}")
-    return failed
+                return f"PASS  {test.__name__}"
+            except Exception as error:  # a crash is a failure too
+                return f"FAIL  {test.__name__} {type(error).__name__} {error}"
+    with ThreadPoolExecutor(4) as pool:
+        lines = list(pool.map(attempt, TESTS))
+    print("\n".join(lines))
+    return sum(line.startswith("FAIL") for line in lines)

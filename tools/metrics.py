@@ -11,7 +11,7 @@ import lizard
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests"))
-from cobol import SOURCES, cobc  # noqa: E402
+from cobol import EXPORT, SOURCES, cobc  # noqa: E402
 
 OPEN = {"IF", "EVALUATE"}
 
@@ -54,11 +54,11 @@ def measure(source):
 
 
 def main():
-    data = {s: measure(s) for s in SOURCES}
+    data = {s: measure(s) for s in [*SOURCES, EXPORT[0]]}
     keys = list(next(iter(data.values())))
-    print("| Metric | " + " | ".join(SOURCES) + " |\n|---|" + "---|" * len(SOURCES))
+    print("| Metric | " + " | ".join(data) + " |\n|---|" + "---|" * len(data))
     for key in keys:
-        print(f"| {key} | " + " | ".join(str(data[s][key]) for s in SOURCES) + " |")
+        print(f"| {key} | " + " | ".join(str(data[s][key]) for s in data) + " |")
     if len(sys.argv) > 1:
         Path(sys.argv[1]).write_text(json.dumps(data, indent=2) + "\n")
 
