@@ -119,7 +119,7 @@ sequenceDiagram
 
 ### Why the data layer has no effect
 
-`DataProgram` declares its operation code as 6 characters, but `Operations` passes the 4-character literal `'READ'` and the 5-character literal `'WRITE'`. `DataProgram` therefore reads past the end of the literal. In this build the extra bytes are NUL (`x'00'`). COBOL pads comparisons with spaces, so neither test matches. These extra bytes are undefined, so another compiler or platform could behave differently.
+`DataProgram` declares its operation code as 6 characters, but `Operations` passes the 4-character literal `'READ'` and the 5-character literal `'WRITE'`. `DataProgram` therefore reads past the end of the literal. In this build the extra bytes are NUL (`x'00'`). COBOL pads comparisons with spaces, so neither test matches. These bytes lie outside the literal, so their value is not guaranteed. Only GnuCOBOL 3.2.0 on Windows was tested.
 
 Three checks on scratch copies of the code confirmed this:
 
@@ -151,7 +151,15 @@ Each rule was observed by running the legacy program.
 
 ### Hidden control flow
 
-`operations.cob` nests three `IF` statements but closes only the innermost with `END-IF` (plus the balance check inside it). The final `GOBACK` therefore belongs to the last `ELSE` branch, although its indentation suggests that it always runs. A runtime trace of the view path confirmed that `GOBACK` is skipped and the program returns only by reaching the end of the file. Today this does no harm, but any statement added before `GOBACK` would also be skipped for some operations. `data.cob` has the same structure.
+`operations.cob` nests three operation checks but does not close the first two (lines 16 and 20) with `END-IF`. The final `GOBACK` (line 40) therefore belongs to the `ELSE` branch of the credit check, although its indentation suggests that it always runs. Runtime traces show:
+
+| Path | Reaches `GOBACK` at line 40? |
+|---|---|
+| View | No, returns at the end of the program |
+| Credit | No, returns at the end of the program |
+| Debit, accepted or refused | Yes |
+
+Today this does no harm, but a statement added just before `GOBACK` would run only for debits. `data.cob` has the same structure: its `GOBACK` is in the `ELSE` branch of the `READ` check. It is always reached today only because `READ` is never recognised.
 
 ## 7. Architectural bottlenecks
 
@@ -172,4 +180,4 @@ Each rule was observed by running the legacy program.
 - **Milestone 3:** restructure along B1 to B3, B7 and B8 while keeping the output identical.
 - **Milestone 4:** fix the defects as separate, documented behaviour changes, and add persistence.
 
-Repairing the data layer (B1) does not change the visible output, because both copies start at 1,000.00. It can therefore be treated as restructuring.
+Repairing the data layer (B1) does not change the visible output, because both copies start at 1,000.00. Milestone 2 confirmed this: a copy with the storage repaired passes all 29 tests. It can therefore be treated as restructuring.
