@@ -71,6 +71,9 @@
            EVALUATE TRUE
                WHEN JOURNAL-CREDIT
                    ADD JOURNAL-AMOUNT TO STORAGE-BALANCE
+                       ON SIZE ERROR
+                           SET STORAGE-FAILED TO TRUE
+                   END-ADD
                WHEN JOURNAL-DEBIT AND JOURNAL-AMOUNT <= STORAGE-BALANCE
                    SUBTRACT JOURNAL-AMOUNT FROM STORAGE-BALANCE
                WHEN OTHER

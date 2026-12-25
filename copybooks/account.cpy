@@ -7,6 +7,7 @@
            05  ACCOUNT-RESULT         PIC X(8).
                88  RESULT-ACCEPTED    VALUE 'ACCEPTED'.
                88  RESULT-REFUSED     VALUE 'REFUSED'.
+               88  RESULT-LIMIT       VALUE 'LIMIT'.
                88  RESULT-UNKNOWN     VALUE 'UNKNOWN'.
                88  RESULT-NO-FILE     VALUE 'NOFILE'.
            05  ACCOUNT-AMOUNT         COPY "money.cpy".

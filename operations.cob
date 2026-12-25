@@ -53,6 +53,9 @@
            EVALUATE TRUE
                WHEN RESULT-REFUSED
                    DISPLAY "Insufficient funds for this debit."
+               WHEN RESULT-LIMIT
+                   DISPLAY "Balance limit of 999999.99 exceeded. "
+                       "Nothing was changed."
                WHEN RESULT-NO-FILE
                    DISPLAY "Account file cannot be read or saved. "
                        "Nothing was changed."

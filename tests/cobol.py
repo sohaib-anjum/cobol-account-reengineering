@@ -82,7 +82,9 @@ def _run_case(exe, case, **extra_env):
 
 
 def golden_path(case):
-    return GOLDEN / (case["name"] + ".txt")
+    """Legacy recording, or the new recording if the case was changed on purpose."""
+    folder = GOLDEN / "changed" if "changed" in case else GOLDEN
+    return folder / (case["name"] + ".txt")
 
 
 def run_rules_test(flags=(), name="rules_test.exe", **extra_env):

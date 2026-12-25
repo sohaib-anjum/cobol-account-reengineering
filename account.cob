@@ -24,12 +24,16 @@
            END-EVALUATE
            GOBACK.
 
-      *> Legacy rule kept: a total above 999,999.99 wraps around.
+      *> A credit that would exceed the largest balance is refused.
        CREDIT-ACCOUNT.
            PERFORM LOAD-BALANCE
            IF RESULT-ACCEPTED
                ADD ACCOUNT-AMOUNT TO ACCOUNT-BALANCE
-               PERFORM SAVE-BALANCE
+                   ON SIZE ERROR
+                       SET RESULT-LIMIT TO TRUE
+                   NOT ON SIZE ERROR
+                       PERFORM SAVE-BALANCE
+               END-ADD
            END-IF.
 
        DEBIT-ACCOUNT.

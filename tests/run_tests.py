@@ -2,14 +2,16 @@
 
 python tests/run_tests.py            build the current source and test it
 python tests/run_tests.py --debug    the same, with COBOL runtime checks enabled
-python tests/run_tests.py --record   record golden files (legacy baseline only)
+python tests/run_tests.py --record-changed   record only cases marked "changed"
+
+Files directly in tests/golden were recorded from the legacy program and are
+never rewritten. Cases with a "changed" reason use tests/golden/changed.
 """
 import difflib
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from cobol import GOLDEN, ROOT, SOURCES, build, golden_path, load_cases, run_case, run_rules_test
+from cobol import GOLDEN, ROOT, build, golden_path, load_cases, run_case, run_rules_test
 
 
 def failures(exe, cases):
@@ -20,14 +22,14 @@ def failures(exe, cases):
             if golden_path(c).read_text(encoding="utf-8") != out]
 
 
-def record(exe, cases):
-    changed = subprocess.run(["git", "diff", "--quiet", "legacy-baseline", "--", *SOURCES], cwd=ROOT)
-    if changed.returncode:
-        sys.exit("Refused: the COBOL source differs from legacy-baseline.")
-    GOLDEN.mkdir(exist_ok=True)
-    for case in cases:
-        golden_path(case).write_text(run_case(exe, case), encoding="utf-8")
-    print(f"Recorded {len(cases)} golden files")
+def record_changed(exe, cases):
+    for case in (c for c in cases if "changed" in c):
+        path = golden_path(case)
+        path.parent.mkdir(exist_ok=True)
+        output = run_case(exe, case)
+        if output == (GOLDEN / path.name).read_text(encoding="utf-8"):
+            sys.exit(f"{case['name']} is marked changed but still matches the legacy output")
+        path.write_text(output, encoding="utf-8")
 
 
 def main():
@@ -36,17 +38,18 @@ def main():
     flags = ["-debug"] if debug else []
     suffix = "_debug.exe" if debug else ".exe"
     exe = build(ROOT / "build" / "test" / f"accountsystem{suffix}", flags)
-    if "--record" in sys.argv:
-        record(exe, cases)
-        return
+    if "--record-changed" in sys.argv:
+        record_changed(exe, cases)
     failed = failures(exe, cases)
     bad = {c["name"] for c, _, _ in failed}
     for case in cases:
-        print(f"{'FAIL' if case['name'] in bad else 'PASS'}  {case['name']:<28} {case['rules']}")
+        print(f"{'FAIL' if case['name'] in bad else 'PASS'}  {case['name']:<28} {case['rules']}{'  (changed)' if 'changed' in case else ''}")
     for case, expected, actual in failed:
         print("\n".join(difflib.unified_diff(expected.splitlines(), actual.splitlines(),
                                              f"golden/{case['name']}", "actual", lineterm="")))
-    print(f"\n{len(cases) - len(failed)} of {len(cases)} passed")
+    print(f"\n{len(cases) - len(failed)} of {len(cases)} passed: "
+          f"{sum('changed' not in c for c in cases)} legacy, "
+          f"{sum('changed' in c for c in cases)} changed on purpose")
     rules = run_rules_test(flags, f"rules_test{suffix}")
     print("\nDirect tests of AccountRules and DataProgram:\n" + rules.stdout + rules.stderr, end="")
     print("All tests passed" if not failed and not rules.returncode else "TESTS FAILED")
