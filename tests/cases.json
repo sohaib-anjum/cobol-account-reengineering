@@ -27,5 +27,8 @@
   {"name": "debit_three_decimals", "rules": "R9", "input": ["3", "1.999", "1", "4"]},
   {"name": "menu_invalid", "rules": "menu", "input": ["9", "0", "x", "", "4"]},
   {"name": "menu_first_character_only", "rules": "R10", "input": ["14", "1x", "41"]},
-  {"name": "input_ends_without_exit", "rules": "R11", "input": ["1"], "endless": true}
+  {"name": "input_ends_without_exit", "rules": "R11", "input": ["1"], "endless": true},
+  {"name": "input_ends_at_first_amount", "rules": "R11", "input": ["2"], "endless": true},
+  {"name": "input_ends_at_second_amount", "rules": "R11", "input": ["2", "50", "2"], "endless": true},
+  {"name": "input_ends_at_debit_amount", "rules": "R11", "input": ["2", "50", "3"], "endless": true}
 ]
