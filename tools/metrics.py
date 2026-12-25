@@ -37,7 +37,7 @@ def measure(source):
     code = text.split("PROCEDURE DIVISION", 1)[1]
     result = lizard.analyze_file(str(path))
     complexity = [f.cyclomatic_complexity for f in result.function_list]
-    warnings = cobc(["-fsyntax-only", "-Wall", "-Wextra", source]).stderr
+    warnings = cobc(["-fsyntax-only", "-I", "copybooks", "-Wall", "-Wextra", source]).stderr
     return {
         "lines": len(text.splitlines()),
         "code_lines": result.nloc,

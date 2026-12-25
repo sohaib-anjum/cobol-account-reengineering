@@ -7,9 +7,9 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from cobol import ROOT, SOURCES, build, golden_path, load_cases, run_case
+from cobol import ROOT, SOURCES, build, golden_path, load_cases, run_case, run_rules_test
 
-VERBS = "MOVE|IF|DISPLAY|ACCEPT|CALL|ADD|SUBTRACT|PERFORM|EVALUATE|GOBACK|STOP|COMPUTE|EXIT"
+VERBS = "MOVE|IF|DISPLAY|ACCEPT|CALL|ADD|SUBTRACT|PERFORM|EVALUATE|GOBACK|STOP|COMPUTE|EXIT|SET|CONTINUE"
 TRACE = re.compile(r"Program-Id:\s+(\S+)\s+([A-Z][A-Z ]*?)\s+Line:\s+(\d+)")
 
 
@@ -43,10 +43,22 @@ def main():
             return same, log.read_text(errors="replace")
         with ThreadPoolExecutor(4) as pool:
             results = list(pool.map(trace, cases))
+        log = Path(tmp) / "rules_test.trc"
+        rules = run_rules_test(["-ftraceall"], "rules_trace.exe",
+                               COB_SET_TRACE="Y", COB_TRACE_FILE=str(log))
+        rules_log = log.read_text(errors="replace")
     print(f"Traced build matches golden output: {sum(s for s, _ in results)} of {len(cases)}")
+    print(f"Direct rules tests: {'passed' if rules.returncode == 0 else 'FAILED'}")
+    print("\nMenu tests only")
+    report([log for _, log in results])
+    print("\nMenu tests and direct rules tests")
+    report([log for _, log in results] + [rules_log])
+
+
+def report(logs):
 
     hit, branches = set(), set()
-    for _, log in results:
+    for log in logs:
         previous = {}
         for program, verb, line in TRACE.findall(log):
             if verb in ("WHEN", "UNTIL"):  # condition tests, not executed statements
