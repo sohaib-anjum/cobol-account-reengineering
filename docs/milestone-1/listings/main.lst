@@ -1,0 +1,61 @@
+GnuCOBOL 3.2.0          main.cob                                                      Sat Dec 26 2026 00:25:27  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. MainProgram.
+000003
+000004         DATA DIVISION.
+000005         WORKING-STORAGE SECTION.
+000006         01  USER-CHOICE       PIC 9 VALUE 0.
+000007         01  CONTINUE-FLAG     PIC X(3) VALUE 'YES'.
+000008
+000009         PROCEDURE DIVISION.
+000010         MAIN-LOGIC.
+000011             PERFORM UNTIL CONTINUE-FLAG = 'NO'
+000012                 DISPLAY "--------------------------------"
+000013                 DISPLAY "Account Management System"
+000014                 DISPLAY "1. View Balance"
+000015                 DISPLAY "2. Credit Account"
+000016                 DISPLAY "3. Debit Account"
+000017                 DISPLAY "4. Exit"
+000018                 DISPLAY "--------------------------------"
+000019                 DISPLAY "Enter your choice (1-4): "
+000020                 ACCEPT USER-CHOICE
+000021
+000022                 EVALUATE USER-CHOICE
+000023                     WHEN 1
+000024                         CALL 'Operations' USING 'TOTAL '
+000025                     WHEN 2
+000026                         CALL 'Operations' USING 'CREDIT'
+000027                     WHEN 3
+000028                         CALL 'Operations' USING 'DEBIT '
+000029                     WHEN 4
+000030                         MOVE 'NO' TO CONTINUE-FLAG
+000031                     WHEN OTHER
+000032                         DISPLAY "Invalid choice, please select 1-4."
+000033                 END-EVALUATE
+000034             END-PERFORM
+000035             DISPLAY "Exiting the program. Goodbye!"
+000036             STOP RUN.
+GnuCOBOL 3.2.0          main.cob                                                      Sat Dec 26 2026 00:25:27  Page 0002
+
+NAME                           DEFINED                                    REFERENCES
+
+USER-CHOICE                    6       *20      22                                                             x2
+CONTINUE-FLAG                  7        11     *30                                                             x2
+
+GnuCOBOL 3.2.0          main.cob                                                      Sat Dec 26 2026 00:25:27  Page 0003
+
+LABEL                          DEFINED                                    REFERENCES
+
+E MainProgram                  10
+P MAIN-LOGIC                   10     not referenced
+GnuCOBOL 3.2.0          main.cob                                                      Sat Dec 26 2026 00:25:27  Page 0004
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L Operations                   EXTERN   24      26      28                                                     x3
+
+0 warnings in compilation group
+0 errors in compilation group

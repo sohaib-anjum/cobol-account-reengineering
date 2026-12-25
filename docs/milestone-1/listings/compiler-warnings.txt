@@ -1,0 +1,193 @@
+main.cob: in paragraph 'MAIN-LOGIC':
+main.cob:12: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   10 |        MAIN-LOGIC.
+   11 |            PERFORM UNTIL CONTINUE-FLAG = 'NO'
+   12 >                DISPLAY "--------------------------------"
+   13 |                DISPLAY "Account Management System"
+   14 |                DISPLAY "1. View Balance"
+main.cob:13: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   11 |            PERFORM UNTIL CONTINUE-FLAG = 'NO'
+   12 |                DISPLAY "--------------------------------"
+   13 >                DISPLAY "Account Management System"
+   14 |                DISPLAY "1. View Balance"
+   15 |                DISPLAY "2. Credit Account"
+main.cob:14: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   12 |                DISPLAY "--------------------------------"
+   13 |                DISPLAY "Account Management System"
+   14 >                DISPLAY "1. View Balance"
+   15 |                DISPLAY "2. Credit Account"
+   16 |                DISPLAY "3. Debit Account"
+main.cob:15: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   13 |                DISPLAY "Account Management System"
+   14 |                DISPLAY "1. View Balance"
+   15 >                DISPLAY "2. Credit Account"
+   16 |                DISPLAY "3. Debit Account"
+   17 |                DISPLAY "4. Exit"
+main.cob:16: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   14 |                DISPLAY "1. View Balance"
+   15 |                DISPLAY "2. Credit Account"
+   16 >                DISPLAY "3. Debit Account"
+   17 |                DISPLAY "4. Exit"
+   18 |                DISPLAY "--------------------------------"
+main.cob:17: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   15 |                DISPLAY "2. Credit Account"
+   16 |                DISPLAY "3. Debit Account"
+   17 >                DISPLAY "4. Exit"
+   18 |                DISPLAY "--------------------------------"
+   19 |                DISPLAY "Enter your choice (1-4): "
+main.cob:18: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   16 |                DISPLAY "3. Debit Account"
+   17 |                DISPLAY "4. Exit"
+   18 >                DISPLAY "--------------------------------"
+   19 |                DISPLAY "Enter your choice (1-4): "
+   20 |                ACCEPT USER-CHOICE
+main.cob:19: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   17 |                DISPLAY "4. Exit"
+   18 |                DISPLAY "--------------------------------"
+   19 >                DISPLAY "Enter your choice (1-4): "
+   20 |                ACCEPT USER-CHOICE
+   21 | 
+main.cob:20: warning: ACCEPT statement not terminated by END-ACCEPT [-Wterminator]
+   18 |                DISPLAY "--------------------------------"
+   19 |                DISPLAY "Enter your choice (1-4): "
+   20 >                ACCEPT USER-CHOICE
+   21 | 
+   22 |                EVALUATE USER-CHOICE
+main.cob:24: warning: CALL statement not terminated by END-CALL [-Wterminator]
+   22 |                EVALUATE USER-CHOICE
+   23 |                    WHEN 1
+   24 >                        CALL 'Operations' USING 'TOTAL '
+   25 |                    WHEN 2
+   26 |                        CALL 'Operations' USING 'CREDIT'
+main.cob:26: warning: CALL statement not terminated by END-CALL [-Wterminator]
+   24 |                        CALL 'Operations' USING 'TOTAL '
+   25 |                    WHEN 2
+   26 >                        CALL 'Operations' USING 'CREDIT'
+   27 |                    WHEN 3
+   28 |                        CALL 'Operations' USING 'DEBIT '
+main.cob:28: warning: CALL statement not terminated by END-CALL [-Wterminator]
+   26 |                        CALL 'Operations' USING 'CREDIT'
+   27 |                    WHEN 3
+   28 >                        CALL 'Operations' USING 'DEBIT '
+   29 |                    WHEN 4
+   30 |                        MOVE 'NO' TO CONTINUE-FLAG
+main.cob:32: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   30 |                        MOVE 'NO' TO CONTINUE-FLAG
+   31 |                    WHEN OTHER
+   32 >                        DISPLAY "Invalid choice, please select 1-4."
+   33 |                END-EVALUATE
+   34 |            END-PERFORM
+main.cob:35: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   33 |                END-EVALUATE
+   34 |            END-PERFORM
+   35 >            DISPLAY "Exiting the program. Goodbye!"
+   36 |            STOP RUN.
+   37 | <EOF>
+operations.cob:17: warning: CALL statement not terminated by END-CALL [-Wterminator]
+   15 | 
+   16 |            IF OPERATION-TYPE = 'TOTAL '
+   17 >                CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+   18 |                DISPLAY "Current balance: " FINAL-BALANCE
+   19 | 
+operations.cob:18: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   16 |            IF OPERATION-TYPE = 'TOTAL '
+   17 |                CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+   18 >                DISPLAY "Current balance: " FINAL-BALANCE
+   19 | 
+   20 |            ELSE IF OPERATION-TYPE = 'CREDIT'
+operations.cob:21: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   19 | 
+   20 |            ELSE IF OPERATION-TYPE = 'CREDIT'
+   21 >                DISPLAY "Enter credit amount: "
+   22 |                ACCEPT AMOUNT
+   23 |                CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+operations.cob:22: warning: ACCEPT statement not terminated by END-ACCEPT [-Wterminator]
+   20 |            ELSE IF OPERATION-TYPE = 'CREDIT'
+   21 |                DISPLAY "Enter credit amount: "
+   22 >                ACCEPT AMOUNT
+   23 |                CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+   24 |                ADD AMOUNT TO FINAL-BALANCE
+operations.cob:23: warning: CALL statement not terminated by END-CALL [-Wterminator]
+   21 |                DISPLAY "Enter credit amount: "
+   22 |                ACCEPT AMOUNT
+   23 >                CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+   24 |                ADD AMOUNT TO FINAL-BALANCE
+   25 |                CALL 'DataProgram' USING 'WRITE', FINAL-BALANCE
+operations.cob:24: warning: ADD statement not terminated by END-ADD [-Wterminator]
+   22 |                ACCEPT AMOUNT
+   23 |                CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+   24 >                ADD AMOUNT TO FINAL-BALANCE
+   25 |                CALL 'DataProgram' USING 'WRITE', FINAL-BALANCE
+   26 |                DISPLAY "Amount credited. New balance: " FINAL-BALANCE
+operations.cob:25: warning: CALL statement not terminated by END-CALL [-Wterminator]
+   23 |                CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+   24 |                ADD AMOUNT TO FINAL-BALANCE
+   25 >                CALL 'DataProgram' USING 'WRITE', FINAL-BALANCE
+   26 |                DISPLAY "Amount credited. New balance: " FINAL-BALANCE
+   27 | 
+operations.cob:26: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   24 |                ADD AMOUNT TO FINAL-BALANCE
+   25 |                CALL 'DataProgram' USING 'WRITE', FINAL-BALANCE
+   26 >                DISPLAY "Amount credited. New balance: " FINAL-BALANCE
+   27 | 
+   28 |            ELSE IF OPERATION-TYPE = 'DEBIT '
+operations.cob:29: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   27 | 
+   28 |            ELSE IF OPERATION-TYPE = 'DEBIT '
+   29 >                DISPLAY "Enter debit amount: "
+   30 |                ACCEPT AMOUNT
+   31 |                CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+operations.cob:30: warning: ACCEPT statement not terminated by END-ACCEPT [-Wterminator]
+   28 |            ELSE IF OPERATION-TYPE = 'DEBIT '
+   29 |                DISPLAY "Enter debit amount: "
+   30 >                ACCEPT AMOUNT
+   31 |                CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+   32 |                IF FINAL-BALANCE >= AMOUNT
+operations.cob:31: warning: CALL statement not terminated by END-CALL [-Wterminator]
+   29 |                DISPLAY "Enter debit amount: "
+   30 |                ACCEPT AMOUNT
+   31 >                CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+   32 |                IF FINAL-BALANCE >= AMOUNT
+   33 |                    SUBTRACT AMOUNT FROM FINAL-BALANCE
+operations.cob:33: warning: SUBTRACT statement not terminated by END-SUBTRACT [-Wterminator]
+   31 |                CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+   32 |                IF FINAL-BALANCE >= AMOUNT
+   33 >                    SUBTRACT AMOUNT FROM FINAL-BALANCE
+   34 |                    CALL 'DataProgram' USING 'WRITE', FINAL-BALANCE
+   35 |                    DISPLAY "Amount debited. New balance: " FINAL-BALANCE
+operations.cob:34: warning: CALL statement not terminated by END-CALL [-Wterminator]
+   32 |                IF FINAL-BALANCE >= AMOUNT
+   33 |                    SUBTRACT AMOUNT FROM FINAL-BALANCE
+   34 >                    CALL 'DataProgram' USING 'WRITE', FINAL-BALANCE
+   35 |                    DISPLAY "Amount debited. New balance: " FINAL-BALANCE
+   36 |                ELSE
+operations.cob:35: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   33 |                    SUBTRACT AMOUNT FROM FINAL-BALANCE
+   34 |                    CALL 'DataProgram' USING 'WRITE', FINAL-BALANCE
+   35 >                    DISPLAY "Amount debited. New balance: " FINAL-BALANCE
+   36 |                ELSE
+   37 |                    DISPLAY "Insufficient funds for this debit."
+operations.cob:37: warning: DISPLAY statement not terminated by END-DISPLAY [-Wterminator]
+   35 |                    DISPLAY "Amount debited. New balance: " FINAL-BALANCE
+   36 |                ELSE
+   37 >                    DISPLAY "Insufficient funds for this debit."
+   38 |                END-IF
+   39 |            END-IF
+operations.cob:20: warning: IF statement not terminated by END-IF [-Wterminator]
+   18 |                DISPLAY "Current balance: " FINAL-BALANCE
+   19 | 
+   20 >            ELSE IF OPERATION-TYPE = 'CREDIT'
+   21 |                DISPLAY "Enter credit amount: "
+   22 |                ACCEPT AMOUNT
+operations.cob:16: warning: IF statement not terminated by END-IF [-Wterminator]
+   14 |            MOVE PASSED-OPERATION TO OPERATION-TYPE
+   15 | 
+   16 >            IF OPERATION-TYPE = 'TOTAL '
+   17 |                CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+   18 |                DISPLAY "Current balance: " FINAL-BALANCE
+data.cob:16: warning: IF statement not terminated by END-IF [-Wterminator]
+   14 |            MOVE PASSED-OPERATION TO OPERATION-TYPE
+   15 | 
+   16 >            IF OPERATION-TYPE = 'READ'
+   17 |                MOVE STORAGE-BALANCE TO BALANCE
+   18 | 

@@ -1,0 +1,45 @@
+GnuCOBOL 3.2.0          data.cob                                                      Sat Dec 26 2026 00:25:28  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. DataProgram.
+000003
+000004         DATA DIVISION.
+000005         WORKING-STORAGE SECTION.
+000006         01  STORAGE-BALANCE    PIC 9(6)V99 VALUE 1000.00.
+000007         01  OPERATION-TYPE     PIC X(6).
+000008
+000009         LINKAGE SECTION.
+000010         01  PASSED-OPERATION   PIC X(6).
+000011         01  BALANCE            PIC 9(6)V99.
+000012
+000013         PROCEDURE DIVISION USING PASSED-OPERATION BALANCE.
+000014             MOVE PASSED-OPERATION TO OPERATION-TYPE
+000015
+000016             IF OPERATION-TYPE = 'READ'
+000017                 MOVE STORAGE-BALANCE TO BALANCE
+000018
+000019             ELSE IF OPERATION-TYPE = 'WRITE'
+000020                 MOVE BALANCE TO STORAGE-BALANCE
+000021
+000022             END-IF
+000023             GOBACK.
+GnuCOBOL 3.2.0          data.cob                                                      Sat Dec 26 2026 00:25:28  Page 0002
+
+NAME                           DEFINED                                    REFERENCES
+
+STORAGE-BALANCE                6        17     *20                                                             x2
+OPERATION-TYPE                 7       *14      16      19                                                     x3
+
+PASSED-OPERATION               10      *13      14                                                             x2
+BALANCE                        11      *13     *17      20                                                     x3
+
+GnuCOBOL 3.2.0          data.cob                                                      Sat Dec 26 2026 00:25:28  Page 0003
+
+LABEL                          DEFINED                                    REFERENCES
+
+E DataProgram                  14
+
+0 warnings in compilation group
+0 errors in compilation group

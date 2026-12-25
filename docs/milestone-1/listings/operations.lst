@@ -1,0 +1,68 @@
+GnuCOBOL 3.2.0          operations.cob                                                Sat Dec 26 2026 00:25:27  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. Operations.
+000003
+000004         DATA DIVISION.
+000005         WORKING-STORAGE SECTION.
+000006         01 OPERATION-TYPE     PIC X(6).
+000007         01 AMOUNT             PIC 9(6)V99.
+000008         01 FINAL-BALANCE      PIC 9(6)V99 VALUE 1000.00.
+000009
+000010         LINKAGE SECTION.
+000011         01 PASSED-OPERATION   PIC X(6).
+000012
+000013         PROCEDURE DIVISION USING PASSED-OPERATION.
+000014             MOVE PASSED-OPERATION TO OPERATION-TYPE
+000015
+000016             IF OPERATION-TYPE = 'TOTAL '
+000017                 CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+000018                 DISPLAY "Current balance: " FINAL-BALANCE
+000019
+000020             ELSE IF OPERATION-TYPE = 'CREDIT'
+000021                 DISPLAY "Enter credit amount: "
+000022                 ACCEPT AMOUNT
+000023                 CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+000024                 ADD AMOUNT TO FINAL-BALANCE
+000025                 CALL 'DataProgram' USING 'WRITE', FINAL-BALANCE
+000026                 DISPLAY "Amount credited. New balance: " FINAL-BALANCE
+000027
+000028             ELSE IF OPERATION-TYPE = 'DEBIT '
+000029                 DISPLAY "Enter debit amount: "
+000030                 ACCEPT AMOUNT
+000031                 CALL 'DataProgram' USING 'READ', FINAL-BALANCE
+000032                 IF FINAL-BALANCE >= AMOUNT
+000033                     SUBTRACT AMOUNT FROM FINAL-BALANCE
+000034                     CALL 'DataProgram' USING 'WRITE', FINAL-BALANCE
+000035                     DISPLAY "Amount debited. New balance: " FINAL-BALANCE
+000036                 ELSE
+000037                     DISPLAY "Insufficient funds for this debit."
+000038                 END-IF
+000039             END-IF
+000040             GOBACK.
+GnuCOBOL 3.2.0          operations.cob                                                Sat Dec 26 2026 00:25:27  Page 0002
+
+NAME                           DEFINED                                    REFERENCES
+
+OPERATION-TYPE                 6       *14      16      20      28                                             x4
+AMOUNT                         7       *22      24     *30      32      33                                     x5
+FINAL-BALANCE                  8        17      18      23     *24      25      26      31      32     *33      34
+                                        35                                                                     x11
+
+PASSED-OPERATION               11      *13      14                                                             x2
+
+GnuCOBOL 3.2.0          operations.cob                                                Sat Dec 26 2026 00:25:27  Page 0003
+
+LABEL                          DEFINED                                    REFERENCES
+
+E Operations                   14
+GnuCOBOL 3.2.0          operations.cob                                                Sat Dec 26 2026 00:25:27  Page 0004
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L DataProgram                  EXTERN   17      23      25      31      34                                     x5
+
+0 warnings in compilation group
+0 errors in compilation group
