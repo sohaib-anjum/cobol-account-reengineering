@@ -1,0 +1,93 @@
+{
+  "main.cob": {
+    "lines": 64,
+    "code_lines": 57,
+    "routines": 5,
+    "max_complexity": 5,
+    "total_complexity": 11,
+    "max_nesting": 1,
+    "call_sites": 2,
+    "programs_called": 2,
+    "console_statements": 11,
+    "warnings": 13,
+    "unterminated_ifs": 0
+  },
+  "console.cob": {
+    "lines": 20,
+    "code_lines": 15,
+    "routines": 2,
+    "max_complexity": 3,
+    "total_complexity": 4,
+    "max_nesting": 1,
+    "call_sites": 0,
+    "programs_called": 0,
+    "console_statements": 1,
+    "warnings": 1,
+    "unterminated_ifs": 0
+  },
+  "operations.cob": {
+    "lines": 80,
+    "code_lines": 71,
+    "routines": 7,
+    "max_complexity": 5,
+    "total_complexity": 18,
+    "max_nesting": 1,
+    "call_sites": 4,
+    "programs_called": 3,
+    "console_statements": 10,
+    "warnings": 14,
+    "unterminated_ifs": 0
+  },
+  "amount.cob": {
+    "lines": 46,
+    "code_lines": 39,
+    "routines": 4,
+    "max_complexity": 4,
+    "total_complexity": 8,
+    "max_nesting": 1,
+    "call_sites": 0,
+    "programs_called": 0,
+    "console_statements": 0,
+    "warnings": 0,
+    "unterminated_ifs": 0
+  },
+  "account.cob": {
+    "lines": 66,
+    "code_lines": 56,
+    "routines": 7,
+    "max_complexity": 4,
+    "total_complexity": 14,
+    "max_nesting": 2,
+    "call_sites": 1,
+    "programs_called": 1,
+    "console_statements": 0,
+    "warnings": 2,
+    "unterminated_ifs": 0
+  },
+  "data.cob": {
+    "lines": 107,
+    "code_lines": 93,
+    "routines": 8,
+    "max_complexity": 4,
+    "total_complexity": 22,
+    "max_nesting": 2,
+    "call_sites": 0,
+    "programs_called": 0,
+    "console_statements": 0,
+    "warnings": 4,
+    "unterminated_ifs": 0
+  },
+  "export.cob": {
+    "lines": 91,
+    "code_lines": 80,
+    "routines": 6,
+    "max_complexity": 3,
+    "total_complexity": 13,
+    "max_nesting": 2,
+    "call_sites": 1,
+    "programs_called": 1,
+    "console_statements": 11,
+    "warnings": 13,
+    "unterminated_ifs": 0
+  }
+}

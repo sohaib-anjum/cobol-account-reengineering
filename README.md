@@ -1,3 +1,20 @@
+# Account Management System: Reengineering Project
+
+A Software Reengineering course project based on [continuous-copilot/modernize-legacy-cobol-app](https://github.com/continuous-copilot/modernize-legacy-cobol-app). The original code is at the git tag `legacy-baseline`.
+
+| Milestone | Report |
+|---|---|
+| 1. Reverse engineering | [Architecture recovery](docs/milestone-1/architecture-recovery-report.md) |
+| 2. Smells, metrics and tests | [Baseline and tests](docs/milestone-2/baseline-and-test-report.md) |
+| 3. Refactoring | [Refactoring](docs/milestone-3/refactoring-report.md) |
+| 4. Modernization and evaluation | [Final evaluation](docs/milestone-4/final-evaluation.md) |
+
+On Windows with GnuCOBOL 3.2 in `C:\GnuCOBOL32`: build with `tools\build.cmd`, run with `tools\run.cmd`, export with `tools\export.cmd json`, and test with `python tests/run_tests.py`.
+
+The rest of this file is the original project's README, with its build command and module list updated.
+
+---
+
 # Modernizing  a Cobol accounting system to a Node.js application using GitHub Copilot
 
 This repo contains COBOL code for a simple accounting system. You can use GitHub Copilot to transform this code to a Node.js accounting system.
@@ -128,7 +145,10 @@ Exiting the program. Goodbye!
 - main.cob: This is the main interface where users select operations.
 - operations.cob: It shows the screens for viewing, crediting, and debiting, and calls the business rules.
 - account.cob: It contains the business rules and has no console input or output.
-- data.cob: This program acts as a simple data storage, handling reading and writing of the balance.
+- amount.cob: It checks typed amounts.
+- console.cob: It reads typed lines and detects the end of the input.
+- data.cob: This program stores the balance in a journal file.
+- export.cob: This separate program prints the account as JSON or CSV.
 
 This multi-file structure introduces modularity, making it easier to manage and extend the program. Each file has a clear responsibility, and the program flow is driven by user interaction.
 
