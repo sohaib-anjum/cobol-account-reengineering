@@ -69,7 +69,7 @@ def measure(exe, lines):
 def main():
     results = {}
     with tempfile.TemporaryDirectory() as tmp:
-        exes = {v: build_version(v, s, Path(tmp) / n) for n, (v, s) in VERSIONS.items()}
+        exes = {n: build_version(v, s, Path(tmp) / n) for n, (v, s) in VERSIONS.items()}
         for load, lines in LOADS.items():
             samples = {v: [] for v in exes}
             for _ in range(ROUNDS):  # alternate versions so that system noise is shared
