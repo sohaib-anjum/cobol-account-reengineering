@@ -5,6 +5,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        COPY "amount.cpy".
+       COPY "console.cpy".
 
        LINKAGE SECTION.
        COPY "account.cpy".
@@ -51,7 +52,8 @@
            END-IF.
 
        REQUEST-WITH-AMOUNT.
-           ACCEPT AMOUNT-TEXT
+           CALL 'ReadConsole' USING CONSOLE-REQUEST
+           MOVE CONSOLE-TEXT TO AMOUNT-TEXT
            CALL 'ParseAmount' USING AMOUNT-REQUEST
            IF AMOUNT-VALID
                MOVE AMOUNT-VALUE TO ACCOUNT-AMOUNT

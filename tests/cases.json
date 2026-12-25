@@ -26,10 +26,10 @@
   {"name": "credit_three_decimals", "rules": "R9", "input": ["2", "1.999", "1", "4"], "changed": "Amounts are checked and never altered"},
   {"name": "debit_three_decimals", "rules": "R9", "input": ["3", "1.999", "1", "4"], "changed": "Amounts are checked and never altered"},
   {"name": "menu_invalid", "rules": "menu", "input": ["9", "0", "x", "", "4"]},
-  {"name": "menu_first_character_only", "rules": "R10", "input": ["14", "1x", "41"]},
-  {"name": "input_ends_without_exit", "rules": "R11", "input": ["1"], "endless": true},
-  {"name": "input_ends_at_first_amount", "rules": "R11", "input": ["2"], "endless": true, "changed": "Amounts are checked and never altered"},
-  {"name": "input_ends_at_second_amount", "rules": "R11", "input": ["2", "50", "2"], "endless": true, "changed": "Amounts are checked and never altered"},
-  {"name": "input_ends_at_debit_amount", "rules": "R11", "input": ["2", "50", "3"], "endless": true, "changed": "Amounts are checked and never altered"},
+  {"name": "menu_first_character_only", "rules": "R10", "input": ["14", "1x", "41"], "changed": "Menu choices must match exactly"},
+  {"name": "input_ends_without_exit", "rules": "R11", "input": ["1"], "changed": "End of input closes the program"},
+  {"name": "input_ends_at_first_amount", "rules": "R11", "input": ["2"], "changed": "End of input closes the program"},
+  {"name": "input_ends_at_second_amount", "rules": "R11", "input": ["2", "50", "2"], "changed": "End of input closes the program"},
+  {"name": "input_ends_at_debit_amount", "rules": "R11", "input": ["2", "50", "3"], "changed": "End of input closes the program"},
   {"name": "user_session_long_numbers", "rules": "R7 R10", "input": ["3", "22222222222222222222222222222222222222222222222", "2", "65656566666666666666666666666666666666666666666666", "1.", "uhuh", "4"], "changed": "Amounts are checked and never altered"}
 ]

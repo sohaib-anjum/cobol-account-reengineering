@@ -4,21 +4,21 @@
 
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  USER-CHOICE                PIC 9 VALUE 0.
-           88  CHOICE-VIEW            VALUE 1.
-           88  CHOICE-CREDIT          VALUE 2.
-           88  CHOICE-DEBIT           VALUE 3.
-           88  CHOICE-EXIT            VALUE 4.
+       01  USER-CHOICE                PIC X(80).
+           88  CHOICE-VIEW            VALUE '1'.
+           88  CHOICE-CREDIT          VALUE '2'.
+           88  CHOICE-DEBIT           VALUE '3'.
+           88  CHOICE-EXIT            VALUE '4'.
        01  SESSION-STATE              PIC X(6) VALUE 'ACTIVE'.
            88  SESSION-ENDED          VALUE 'ENDED'.
        COPY "account.cpy".
+       COPY "console.cpy".
 
        PROCEDURE DIVISION.
        MAIN-LOGIC.
            PERFORM UNTIL SESSION-ENDED
                PERFORM SHOW-MENU
-               ACCEPT USER-CHOICE
-               PERFORM HANDLE-CHOICE
+               PERFORM READ-CHOICE
            END-PERFORM
            DISPLAY "Exiting the program. Goodbye!"
            STOP RUN.
@@ -32,6 +32,16 @@
            DISPLAY "4. Exit"
            DISPLAY "--------------------------------"
            DISPLAY "Enter your choice (1-4): ".
+
+       READ-CHOICE.
+           CALL 'ReadConsole' USING CONSOLE-REQUEST
+           IF CONSOLE-ENDED
+               DISPLAY "Input ended."
+               SET SESSION-ENDED TO TRUE
+           ELSE
+               MOVE CONSOLE-TEXT TO USER-CHOICE
+               PERFORM HANDLE-CHOICE
+           END-IF.
 
        HANDLE-CHOICE.
            EVALUATE TRUE
