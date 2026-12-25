@@ -8,7 +8,7 @@
 
 | Check | Result |
 |---|---|
-| Characterization tests | 29 of 29 pass |
+| Characterization tests | 32 of 32 pass |
 | Statement coverage | 43 of 45 (95.6%) |
 | Decision coverage | 14 of 17 (82.4%) |
 | Deliberate faults caught | 12 of 12 |
@@ -71,15 +71,15 @@ Each case in [cases.json](../../tests/cases.json) types a series of inputs into 
 | Non-numeric and blank amounts, comma | R8 | 5 |
 | Extra decimals | R9 | 2 |
 | Menu input | R10 | 2 |
-| Input ends without exit | R11 | 1 |
+| Input ends without exit | R11 | 4 |
 
-The last case cannot prove an endless loop. It shows that the program is still printing after 2,000 lines. The source explains why: once input has ended, nothing can set `CONTINUE-FLAG` to `NO`.
+The last four cases cannot prove an endless loop. They show that the program is still printing after 2,000 lines. The source explains why: once input has ended, nothing can set `CONTINUE-FLAG` to `NO`.
 
 Recording is refused if the COBOL source differs from `legacy-baseline`, so refactored code cannot overwrite the reference by accident.
 
 ### Coverage
 
-`python tests/coverage.py` runs every case on a build with GnuCOBOL's runtime trace. That build also matched all 29 golden files. Decisions are the true and false outcomes of each `IF`, plus each menu branch.
+`python tests/coverage.py` runs every case on a build with GnuCOBOL's runtime trace. That build also matched all 32 golden files. Decisions are the true and false outcomes of each `IF`, plus each menu branch.
 
 | File | Statements | Decisions | Not covered |
 |---|---|---|---|
@@ -93,18 +93,18 @@ Recording is refused if the COBOL source differs from `legacy-baseline`, so refa
 
 | Deliberate fault | Failing tests |
 |---|---|
-| Opening balance 1000 to 1001 | 27 |
+| Opening balance 1000 to 1001 | 30 |
 | Debit check `>=` to `>` | 2 |
 | Debit check removed | 3 |
-| Credit subtracts | 12 |
+| Credit subtracts | 14 |
 | Debit adds | 7 |
 | Overflow blocked | 2 |
 | Amount becomes signed | 2 |
 | Amount loses its decimals | 12 |
 | Refusal message changed | 3 |
-| Menu options 2 and 3 swapped | 24 |
+| Menu options 2 and 3 swapped | 27 |
 | Two-digit menu choice | 1 |
-| Exit on invalid choice | 2 |
+| Exit on invalid choice | 5 |
 
 Three further changes caused no failures, as expected: setting the stored balance to 5000.00, emptying `DataProgram`, and repairing its operation codes. The first two confirm that `DataProgram` has no effect. The third shows that it can be repaired in Milestone 3 without changing the output.
 
@@ -115,6 +115,8 @@ Three further changes caused no failures, as expected: setting the stored balanc
 - The 12 faults are a chosen sample, not every possible fault.
 
 ## 6. How to run
+
+These results belong to the legacy code. To reproduce them, first run `git checkout c9fab01`, the last commit before the COBOL code was changed.
 
 ```text
 python -m pip install lizard

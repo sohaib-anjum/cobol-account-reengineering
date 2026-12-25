@@ -180,4 +180,4 @@ Today this does no harm, but a statement added just before `GOBACK` would run on
 - **Milestone 3:** restructure along B1 to B3, B7 and B8 while keeping the output identical.
 - **Milestone 4:** fix the defects as separate, documented behaviour changes, and add persistence.
 
-Repairing the data layer (B1) does not change the visible output, because both copies start at 1,000.00. Milestone 2 confirmed this: a copy with the storage repaired passes all 29 tests. It can therefore be treated as restructuring.
+Repairing the data layer (B1) does not change the visible output, because both copies start at 1,000.00. Milestone 2 confirmed this: a copy with the storage repaired passes all 32 tests. It can therefore be treated as restructuring.
