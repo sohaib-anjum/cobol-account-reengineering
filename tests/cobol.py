@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ["main.cob", "operations.cob", "account.cob", "data.cob"]
+RULES_TEST = ["tests/rules_test.cob", "account.cob", "data.cob"]
 GOLDEN = ROOT / "tests" / "golden"
 HOME = os.environ.get("COBOL_HOME", r"C:\GnuCOBOL32")
 ENDLESS_LINES = 2000  # an "endless" case must still be printing after this many lines
@@ -32,9 +33,9 @@ def cobc(args, cwd=ROOT):
                           capture_output=True, text=True, timeout=60)
 
 
-def build(output, flags=(), cwd=ROOT):
+def build(output, flags=(), cwd=ROOT, sources=SOURCES):
     Path(output).parent.mkdir(parents=True, exist_ok=True)
-    result = cobc(["-x", "-I", "copybooks", *flags, *SOURCES, "-o", str(output)], cwd)
+    result = cobc(["-x", "-I", "copybooks", *flags, *sources, "-o", str(output)], cwd)
     if result.returncode:
         raise RuntimeError(result.stderr)
     return Path(output)
@@ -72,3 +73,10 @@ def run_case(exe, case, **extra_env):
 
 def golden_path(case):
     return GOLDEN / (case["name"] + ".txt")
+
+
+def run_rules_test(flags=(), name="rules_test.exe", **extra_env):
+    """Build and run the direct tests of the rules and storage modules."""
+    exe = build(ROOT / "build" / name, flags, sources=RULES_TEST)
+    return subprocess.run([str(exe)], env=environment(**extra_env), capture_output=True,
+                          text=True, timeout=10)

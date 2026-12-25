@@ -1,6 +1,7 @@
 """Golden-master tests: compare the program's full output with recorded output.
 
 python tests/run_tests.py            build the current source and test it
+python tests/run_tests.py --debug    the same, with COBOL runtime checks enabled
 python tests/run_tests.py --record   record golden files (legacy baseline only)
 """
 import difflib
@@ -8,7 +9,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from cobol import GOLDEN, ROOT, SOURCES, build, golden_path, load_cases, run_case
+from cobol import GOLDEN, ROOT, SOURCES, build, golden_path, load_cases, run_case, run_rules_test
 
 
 def failures(exe, cases):
@@ -31,7 +32,10 @@ def record(exe, cases):
 
 def main():
     cases = load_cases()
-    exe = build(ROOT / "build" / "accountsystem.exe")
+    debug = "--debug" in sys.argv
+    flags = ["-debug"] if debug else []
+    suffix = "_debug.exe" if debug else ".exe"
+    exe = build(ROOT / "build" / f"accountsystem{suffix}", flags)
     if "--record" in sys.argv:
         record(exe, cases)
         return
@@ -43,7 +47,10 @@ def main():
         print("\n".join(difflib.unified_diff(expected.splitlines(), actual.splitlines(),
                                              f"golden/{case['name']}", "actual", lineterm="")))
     print(f"\n{len(cases) - len(failed)} of {len(cases)} passed")
-    sys.exit(bool(failed))
+    rules = run_rules_test(flags, f"rules_test{suffix}")
+    print("\nDirect tests of AccountRules and DataProgram:\n" + rules.stdout + rules.stderr, end="")
+    print("All tests passed" if not failed and not rules.returncode else "TESTS FAILED")
+    sys.exit(bool(failed or rules.returncode))
 
 
 if __name__ == "__main__":
